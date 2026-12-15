@@ -20,7 +20,7 @@ description: 获取圆弧滑轨资产，了解关节规格并查看抓取候选�
 
 ## 获取资产
 
-滑轨随[基准资产](../getting-started.md#assets)提供。Data coming soon。默认规格的对象集合配置为 `configs/tasks/object_sets/arc_rail.yml`。任务提示词和评分见[圆弧滑轨滑动](../tasks/arc_slide_block/index.md)。
+滑轨随[基准资产](../getting-started.md#assets)提供。默认规格的对象集合配置为 `configs/tasks/object_sets/arc_rail.yml`。任务提示词和评分见[圆弧滑轨滑动](../tasks/arc_slide_block/index.md)。
 
 ## 抓取候选
 

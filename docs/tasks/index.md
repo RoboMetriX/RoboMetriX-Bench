@@ -1,5 +1,5 @@
 ---
-description: 选择 RoboMetricX 操作任务，了解任务目标和成功条件。
+description: 选择 RoboMetriX 操作任务，了解任务目标和成功条件。
 ---
 # 任务总览
 

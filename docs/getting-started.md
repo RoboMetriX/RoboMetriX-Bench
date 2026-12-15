@@ -1,5 +1,5 @@
 ---
-description: 安装 RoboMetricX、获取资产，采集第一条专家轨迹并查看结果。
+description: 安装 RoboMetriX、获取资产，采集第一条专家轨迹并查看结果。
 ---
 
 # 开始使用
@@ -33,18 +33,22 @@ uv sync --frozen --extra direct-eef
 
 ## 准备资产 { #assets }
 
-**Data coming soon**
-
-下载入口待发布。已有资产时，将 `ROBOMETRICX_ASSETS_DIR` 指向实际的 `Assets` 目录，并检查场景入口：
+在代码仓库根目录运行以下命令，从 [Hugging Face](https://huggingface.co/datasets/RoboMetriX01/RoboMetriX-Assets) 下载基准使用的 `Assets/`（约 6.13 GB）。完整仓库约 26.6 GB，另外两组对象库可按需下载。保留 USD 相对路径和各包的[许可及来源说明](https://huggingface.co/datasets/RoboMetriX01/RoboMetriX-Assets#sources-and-licenses)。
 
 ```bash
-export ROBOMETRICX_ASSETS_DIR="/absolute/path/to/Assets"
+uvx --from huggingface_hub hf download RoboMetriX01/RoboMetriX-Assets \
+  --repo-type dataset --include 'Assets/*' --local-dir .
+export ROBOMETRICX_ASSETS_DIR="$PWD/Assets"
 test -f "$ROBOMETRICX_ASSETS_DIR/Room/robot_lab.usd"
 ```
 
 默认场景为机器人实验室，使用 [NVIDIA SimReady Assets](https://huggingface.co/datasets/nvidia/simready-assets) 的 CC BY 4.0 家具和 [Poly Haven](https://polyhaven.com/license) 的 CC0 材质、环境光。
 
 场景入口为 `Assets/Room/robot_lab.usd`，家具依赖位于 `Assets/Room/RobotLab/`，公用材质和环境光分别位于 `Assets/Material/`、`Assets/Background/`。分发时保留场景实际引用的资产，以及 `RobotLab/` 中的 `NOTICE.md`、`LICENSE` 和 NVIDIA 原始许可文件。
+
+## 查看已有轨迹
+
+[在线浏览](https://robometrix.github.io/#/explorer)或[下载评测数据](https://huggingface.co/datasets/RoboMetriX01/RoboMetriX-Data)无需安装 Isaac Sim。9 个模型分别在 20 个任务、10 个种子（100–109）和 2 种协议下运行，共 3,600 条轨迹。每条都有逐轮时间线、相机帧和评分，3,599 条附有视频。先读取 [index.json](https://huggingface.co/datasets/RoboMetriX01/RoboMetriX-Data/resolve/main/index.json)，按 `has_video` 判断视频是否可用。公开回放包不含本地仿真录制的 HDF5 或逐步 RGB-D 数据。
 
 ## 预览场景 { #preview }
 

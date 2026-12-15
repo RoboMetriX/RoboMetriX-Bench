@@ -5,12 +5,15 @@
 ### Benchmarking Metric-Constrained Manipulation for Vision-Language Models
 
 <p>
+  <a href="https://robometrix.github.io/">Project page</a> · <a href="https://arxiv.org/abs/2612.08560v1">Paper</a> · <a href="https://huggingface.co/datasets/RoboMetriX01/RoboMetriX-Assets">Simulation assets</a> · <a href="https://huggingface.co/datasets/RoboMetriX01/RoboMetriX-Data">Trajectory data</a> · <a href="https://robometrix.github.io/#/explorer">Explorer</a>
+</p>
+
+<p>
   <a href="https://developer.nvidia.com/isaac/sim"><img src="https://img.shields.io/badge/Isaac%20Sim-6.0.1-76B900?style=flat&logo=nvidia&logoColor=white" alt="Isaac Sim 6.0.1"></a>
   <a href="https://isaac-sim.github.io/IsaacLab/"><img src="https://img.shields.io/badge/Isaac%20Lab-3.0-76B900?style=flat&logo=nvidia&logoColor=white" alt="Isaac Lab 3.0"></a>
   <a href="https://curobo.org/"><img src="https://img.shields.io/badge/Planner-cuRobo-0E7490?style=flat" alt="cuRobo Motion Planning"></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat&logo=python&logoColor=white" alt="Python 3.12"></a>
   <a href="#leaderboard"><img src="https://img.shields.io/badge/Leaderboard-9%20VLMs%20%C2%B7%203%2C600%20Trajs-2563EB?style=flat" alt="Leaderboard — 9 VLMs · 3,600 Trajectories"></a>
-  <a href="#assets"><img src="https://img.shields.io/badge/Assets%20%26%20Data-Coming%20Soon-D97706?style=flat" alt="Assets and Data — Coming Soon"></a>
 </p>
 
 <p>
@@ -299,6 +302,8 @@ Instructing GPT-6 Astra to measure and compare all five candidates before graspi
 Requires Linux, Python 3.12, a compatible NVIDIA GPU and driver, [Git LFS](https://git-lfs.com/), and [uv](https://docs.astral.sh/uv/). Follow the [environment setup guide](docs/getting-started.md#environment) to check out the pinned **Isaac Lab** (`release/3.0.0-beta2` @ `6a7acb0`) and **cuRobo** (`78fd485`) dependencies:
 
 ```bash
+git clone https://github.com/RoboMetriX/RoboMetriX-Bench.git
+cd RoboMetriX-Bench
 mkdir -p third_parties
 git clone --branch release/3.0.0-beta2 \
   https://github.com/isaac-sim/IsaacLab.git third_parties/IsaacLab
@@ -314,16 +319,18 @@ uv run --no-sync robometricx --help
 
 ### Asset Preparation
 
-> **Assets & 3,600 Evaluation Trajectories — Coming Soon**
->
-> Public download links for the simulation assets and the full 3,600-trajectory benchmark dataset are being finalized.
-
-If you already have the `Assets` package, point `ROBOMETRICX_ASSETS_DIR` to it while preserving the directory structure, USD dependencies, and bundled license notices (see [asset setup guide](docs/getting-started.md#assets)):
+From the repository root, download the benchmark’s `Assets/` directory (about 6.13 GB) from [Hugging Face](https://huggingface.co/datasets/RoboMetriX01/RoboMetriX-Assets). The full 26.6 GB repository includes two optional object collections. Keep USD dependencies in their original locations and retain the [notices for each collection](https://huggingface.co/datasets/RoboMetriX01/RoboMetriX-Assets#sources-and-licenses).
 
 ```bash
-export ROBOMETRICX_ASSETS_DIR="/absolute/path/to/Assets"
+uvx --from huggingface_hub hf download RoboMetriX01/RoboMetriX-Assets \
+  --repo-type dataset --include 'Assets/*' --local-dir .
+export ROBOMETRICX_ASSETS_DIR="$PWD/Assets"
 test -f "$ROBOMETRICX_ASSETS_DIR/Room/robot_lab.usd"
 ```
+
+### Explore recorded trajectories
+
+[Browse online](https://robometrix.github.io/#/explorer) or [download the evaluation archive](https://huggingface.co/datasets/RoboMetriX01/RoboMetriX-Data) without installing Isaac Sim. Each of the 3,600 episodes (9 models × 20 tasks × 10 seeds × 2 protocols) includes a timeline, camera frames and scores. There are 3,599 MP4s. Start with [index.json](https://huggingface.co/datasets/RoboMetriX01/RoboMetriX-Data/resolve/main/index.json) and check `has_video` before requesting a video. The replay archive excludes local HDF5 recordings and per-step RGB-D streams.
 
 ### Model Configuration
 
@@ -387,6 +394,20 @@ uv run --no-sync python scripts/score_completed_experiments.py --root outputs/ca
   - `src/robometricx/tasks/` — Implementations and registry for all 20 parameterized tasks.
   - `src/robometricx/assets_gen/` — Batch OBJ-to-USD asset conversion with prescribed physical dimensions and collision geometry.
   - `scripts/` — Scene preview, expert demonstration collection, HDF5 inspection/replay, fixed evaluation-set export, multi-GPU/multi-node runners, and campaign scoring.
+
+## Citation
+
+```bibtex
+@misc{gong2026robometrix,
+  title = {{RoboMetriX}: Benchmarking Metric-Constrained Manipulation for Vision-Language Models},
+  author = {Yuchen Gong and Yi Zhang and Jiahui Xu and Junhao Li and Xin Wen and Fengjun Zhong and Ruihao Gong and Geng Wu and Richard Jiarui Tong and ShuJie Wang and Zhongliang Qiao and Xianglong Liu},
+  year = {2026},
+  eprint = {2612.08560},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.RO},
+  url = {https://arxiv.org/abs/2612.08560v1}
+}
+```
 
 ## License
 

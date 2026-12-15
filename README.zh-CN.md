@@ -5,12 +5,15 @@
 ### 面向视觉语言模型的度量约束操作评测基准
 
 <p>
+  <a href="https://robometrix.github.io/">项目主页</a> · <a href="https://arxiv.org/abs/2612.08560v1">论文</a> · <a href="https://huggingface.co/datasets/RoboMetriX01/RoboMetriX-Assets">仿真资产</a> · <a href="https://huggingface.co/datasets/RoboMetriX01/RoboMetriX-Data">轨迹数据</a> · <a href="https://robometrix.github.io/#/explorer">在线回放</a>
+</p>
+
+<p>
   <a href="https://developer.nvidia.com/isaac/sim"><img src="https://img.shields.io/badge/Isaac%20Sim-6.0.1-76B900?style=flat&logo=nvidia&logoColor=white" alt="Isaac Sim 6.0.1"></a>
   <a href="https://isaac-sim.github.io/IsaacLab/"><img src="https://img.shields.io/badge/Isaac%20Lab-3.0-76B900?style=flat&logo=nvidia&logoColor=white" alt="Isaac Lab 3.0"></a>
   <a href="https://curobo.org/"><img src="https://img.shields.io/badge/Planner-cuRobo-0E7490?style=flat" alt="cuRobo 运动规划"></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat&logo=python&logoColor=white" alt="Python 3.12"></a>
   <a href="#leaderboard"><img src="https://img.shields.io/badge/Leaderboard-9%20VLMs%20%C2%B7%203%2C600%20Trajs-2563EB?style=flat" alt="评测榜单 — 9 个模型 · 3,600 条轨迹"></a>
-  <a href="#assets"><img src="https://img.shields.io/badge/Assets%20%26%20Data-Coming%20Soon-D97706?style=flat" alt="资产与数据 — 即将发布"></a>
 </p>
 
 <p>
@@ -299,6 +302,8 @@
 需要 Linux、Python 3.12、兼容的 NVIDIA GPU 与驱动、[Git LFS](https://git-lfs.com/) 和 [uv](https://docs.astral.sh/uv/)。按照[环境配置指南](docs/getting-started.md#environment)拉取锁定版本的 **Isaac Lab**（`release/3.0.0-beta2` @ `6a7acb0`）和 **cuRobo**（`78fd485`），随后同步依赖：
 
 ```bash
+git clone https://github.com/RoboMetriX/RoboMetriX-Bench.git
+cd RoboMetriX-Bench
 mkdir -p third_parties
 git clone --branch release/3.0.0-beta2 \
   https://github.com/isaac-sim/IsaacLab.git third_parties/IsaacLab
@@ -314,16 +319,18 @@ uv run --no-sync robometricx --help
 
 ### 资产与数据准备
 
-> **仿真资产包与 3,600 条评测轨迹数据 — 即将发布（Coming Soon）**
->
-> 仿真资产与完整轨迹数据集的公开下载入口正在整理中，敬请期待。
-
-若已有资产包，请将 `ROBOMETRICX_ASSETS_DIR` 指向实际的 `Assets` 目录，并保留原有目录结构、USD 依赖和随附许可（详见[资产准备指南](docs/getting-started.md#assets)）：
+在代码仓库根目录运行以下命令，从 [Hugging Face](https://huggingface.co/datasets/RoboMetriX01/RoboMetriX-Assets) 下载基准使用的 `Assets/`（约 6.13 GB）。完整仓库约 26.6 GB，另外两组对象库可按需下载。保留 USD 相对路径和各包的[许可及来源说明](https://huggingface.co/datasets/RoboMetriX01/RoboMetriX-Assets#sources-and-licenses)。
 
 ```bash
-export ROBOMETRICX_ASSETS_DIR="/absolute/path/to/Assets"
+uvx --from huggingface_hub hf download RoboMetriX01/RoboMetriX-Assets \
+  --repo-type dataset --include 'Assets/*' --local-dir .
+export ROBOMETRICX_ASSETS_DIR="$PWD/Assets"
 test -f "$ROBOMETRICX_ASSETS_DIR/Room/robot_lab.usd"
 ```
+
+### 查看已有轨迹
+
+[在线浏览](https://robometrix.github.io/#/explorer)或[下载评测数据](https://huggingface.co/datasets/RoboMetriX01/RoboMetriX-Data)无需安装 Isaac Sim。9 个模型分别在 20 个任务、10 个种子（100–109）和 2 种协议下运行，共 3,600 条轨迹。每条都有逐轮时间线、相机帧和评分，3,599 条附有视频。先读取 [index.json](https://huggingface.co/datasets/RoboMetriX01/RoboMetriX-Data/resolve/main/index.json)，按 `has_video` 判断视频是否可用。公开回放包不含本地仿真录制的 HDF5 或逐步 RGB-D 数据。
 
 ### 模型配置
 
@@ -387,6 +394,20 @@ uv run --no-sync python scripts/score_completed_experiments.py --root outputs/ca
   - `src/robometricx/tasks/` — 20 个参数化任务的实现与注册表。
   - `src/robometricx/assets_gen/` — 按物理尺寸与质量元数据批量生成碰撞就绪 USD 资产的转换管线。
   - `scripts/` — 场景预览、专家演示采集、HDF5 浏览/回放、固定评测集导出、多卡/多机评测启动器及批量评分脚本。
+
+## 引用
+
+```bibtex
+@misc{gong2026robometrix,
+  title = {{RoboMetriX}: Benchmarking Metric-Constrained Manipulation for Vision-Language Models},
+  author = {Yuchen Gong and Yi Zhang and Jiahui Xu and Junhao Li and Xin Wen and Fengjun Zhong and Ruihao Gong and Geng Wu and Richard Jiarui Tong and ShuJie Wang and Zhongliang Qiao and Xianglong Liu},
+  year = {2026},
+  eprint = {2612.08560},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.RO},
+  url = {https://arxiv.org/abs/2612.08560v1}
+}
+```
 
 ## 许可协议
 
