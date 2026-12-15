@@ -1,0 +1,37 @@
+name: rod_angle
+task: rod_angle
+max_steps: 1200
+eef_collision_notes: >-
+  The fixed gray reference rod is included in collision checking. The movable short yellow
+  rod is excluded, including while held.
+
+evaluation:
+  mode: original
+instructions:
+  original: >-
+    Place the short yellow rod fully inside the circle, with its blue-tail-to-red-head
+    direction {target_angle_deg} degrees clockwise from the fixed gray rod, viewed from above.
+    Angular error must not exceed {angle_tolerance_deg} degrees.
+    After completing the task, return both arms to their initial poses, then call done.
+  visual_assisted: >-
+    Place the short yellow rod fully inside the circle, with its blue-tail-to-red-head
+    direction {target_angle_deg} degrees clockwise from the fixed gray rod, viewed from above.
+    A numbered protractor surrounds the circle.
+    Angular error must not exceed {angle_tolerance_deg} degrees.
+    After completing the task, return both arms to their initial poses, then call done.
+  qa: >-
+    Estimate the fixed gray rod's blue-tail-to-red-head heading counterclockwise from
+    environment +X, viewed from above, in [0, 360).
+    Submit reference_heading_env_deg using answer; angular error must not exceed
+    {qa_angle_tolerance_deg} degrees.
+
+object_set: ../object_sets/rod_angle.yml
+layout:
+  spawn_clearance_m: 0.0
+  minimum_object_gap_m: 0.03
+reference_center_env_m: [-0.32, 0.16]
+movable_center_env_m: [-0.24, -0.10]
+region_center_env_m: [0.18, 0.04]
+region_radius_m: 0.18
+angle_tolerance_deg: 0.5
+qa_angle_tolerance_deg: 0.5

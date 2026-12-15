@@ -1,0 +1,61 @@
+name: two_anchor_left
+task: two_anchor_placement
+max_steps: 1600
+eef_collision_notes: The perfume bottle, including while held, is excluded from planning collisions.
+evaluation:
+  mode: original
+instructions:
+  original: >-
+    Place the perfume bottle on the {side} side of the directed red-to-blue line, with its center {red_distance_cm} cm from red and {blue_distance_cm} cm from blue in the horizontal plane. Allowed distance error: {distance_tolerance_cm} cm. Keep the bottle upright.
+    After completing the task, return both arms to their initial poses, then call done.
+  visual_assisted: >-
+    Place the perfume bottle on the {side} side of the directed red-to-blue line, with its center {red_distance_cm} cm from red and {blue_distance_cm} cm from blue in the horizontal plane. Allowed distance error: {distance_tolerance_cm} cm. Keep the bottle upright.
+    Concentric scales surround the two markers.
+    After completing the task, return both arms to their initial poses, then call done.
+  qa: >-
+    Report the centers of the red and blue markers in environment XY. Each planar error must not exceed {qa_tolerance_cm} cm. Submit red_x_cm, red_y_cm, blue_x_cm and blue_y_cm using answer.
+object_set: ../object_sets/two_anchor_perfume.yml
+red_anchor_x_range_env_m: [-0.30, -0.10]
+red_anchor_y_range_env_m: [-0.15, -0.05]
+blue_anchor_x_range_env_m: [0.10, 0.30]
+blue_anchor_y_range_env_m: [-0.15, -0.05]
+red_distance_range_m: [0.20, 0.35]
+blue_distance_range_m: [0.20, 0.35]
+side: left
+distance_tolerance_m: 0.001
+ruler:
+  segments: 96
+  label_interval_cm: 5
+  minor_width_m: 0.0005
+  major_width_m: 0.004
+  thickness_m: 0.0006
+  ring_z_offsets_m: [0.0015, 0.0023]
+  red_color: [0.65, 0.02, 0.01]
+  red_minor_color: [0.78, 0.42, 0.40]
+  blue_color: [0.01, 0.08, 0.65]
+  blue_minor_color: [0.40, 0.52, 0.85]
+  label_height_m: 0.030
+  label_spacing_m: 0.018
+  label_padding_m: 0.005
+  label_stroke_width_m: 0.0025
+  label_z_offset_m: 0.0032
+  label_gap_m: 0.0008
+  label_background_color: [0.95, 0.95, 0.95]
+  label_color: [0.01, 0.01, 0.01]
+source_x_range_env_m: [0.25, 0.38]
+source_y_range_env_m: [0.02, 0.12]
+layout:
+  minimum_object_gap_m: 0.02
+success_stability_steps: 10
+qa:
+  numeric_epsilon_m: 0.000001
+  reference_tolerance_m: 0.001
+markers:
+  line_z_offset_m: 0.0003
+  marker_z_offset_m: 0.0006
+  line_width_m: 0.003
+  thickness_m: 0.001
+  marker_size_m: 0.02
+  line_color: [0.75, 0.75, 0.75]
+  red_color: [0.90, 0.05, 0.05]
+  blue_color: [0.05, 0.15, 0.95]

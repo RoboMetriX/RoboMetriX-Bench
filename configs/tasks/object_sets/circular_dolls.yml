@@ -1,0 +1,12 @@
+name: circular_dolls
+physics:
+  restitution: 0.0
+objects:
+  - &doll
+    name: doll_0
+    usd_path: Assets/Object/Rigid/matryoshka_dolls/00002/object.usdz
+    metadata_path: Assets/Object/Rigid/matryoshka_dolls/00002/metadata.json
+  - <<: *doll
+    name: doll_1
+  - <<: *doll
+    name: doll_2

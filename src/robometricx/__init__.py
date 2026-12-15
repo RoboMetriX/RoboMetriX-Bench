@@ -1,0 +1,1 @@
+"""Scale-aware manipulation benchmark."""

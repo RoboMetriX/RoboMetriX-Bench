@@ -1,0 +1,14 @@
+name: overhang_board_platform
+physics:
+  restitution: 0.0
+objects:
+  - name: platform
+    usd_path: Assets/Object/Rigid/platform/700x240x60mm/Aligned.usda
+    metadata_path: Assets/Object/Rigid/platform/700x240x60mm/metadata.json
+    scale: [1.0, 1.0, 1.0]
+    kinematic: true
+  - name: board
+    usd_path: Assets/Object/Rigid/board/400x80x20mm/Aligned.usda
+    metadata_path: Assets/Object/Rigid/board/400x80x20mm/metadata.json
+    scale: [1.0, 1.0, 1.0]
+    kinematic: false

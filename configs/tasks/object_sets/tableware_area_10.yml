@@ -1,0 +1,84 @@
+name: tableware_area_10
+physics:
+  restitution: 0.0
+objects:
+  - name: plate_040cm2
+    usd_path: Assets/Object/Rigid/tableware_area/plate_040cm2/Aligned.usd
+    metadata_path: Assets/Object/Rigid/tableware_area/plate_040cm2/metadata.json
+  - name: plate_050cm2
+    usd_path: Assets/Object/Rigid/tableware_area/plate_050cm2/Aligned.usd
+    metadata_path: Assets/Object/Rigid/tableware_area/plate_050cm2/metadata.json
+  - name: plate_060cm2
+    usd_path: Assets/Object/Rigid/tableware_area/plate_060cm2/Aligned.usd
+    metadata_path: Assets/Object/Rigid/tableware_area/plate_060cm2/metadata.json
+  - name: plate_070cm2
+    usd_path: Assets/Object/Rigid/tableware_area/plate_070cm2/Aligned.usd
+    metadata_path: Assets/Object/Rigid/tableware_area/plate_070cm2/metadata.json
+  - name: plate_080cm2
+    usd_path: Assets/Object/Rigid/tableware_area/plate_080cm2/Aligned.usd
+    metadata_path: Assets/Object/Rigid/tableware_area/plate_080cm2/metadata.json
+  - name: plate_090cm2
+    usd_path: Assets/Object/Rigid/tableware_area/plate_090cm2/Aligned.usd
+    metadata_path: Assets/Object/Rigid/tableware_area/plate_090cm2/metadata.json
+  - name: tray_045cm2
+    usd_path: Assets/Object/Rigid/tableware_area/tray_045cm2/Aligned.usd
+    metadata_path: Assets/Object/Rigid/tableware_area/tray_045cm2/metadata.json
+  - name: tray_065cm2
+    usd_path: Assets/Object/Rigid/tableware_area/tray_065cm2/Aligned.usd
+    metadata_path: Assets/Object/Rigid/tableware_area/tray_065cm2/metadata.json
+  - name: tray_085cm2
+    usd_path: Assets/Object/Rigid/tableware_area/tray_085cm2/Aligned.usd
+    metadata_path: Assets/Object/Rigid/tableware_area/tray_085cm2/metadata.json
+  - name: tray_100cm2
+    usd_path: Assets/Object/Rigid/tableware_area/tray_100cm2/Aligned.usd
+    metadata_path: Assets/Object/Rigid/tableware_area/tray_100cm2/metadata.json
+  - name: support_plate_040cm2
+    usd_path: Assets/Object/Rigid/stacking_block/03cm/Aligned.usda
+    metadata_path: Assets/Object/Rigid/stacking_block/03cm/metadata.json
+    scale: [0.6, 0.6, 1.0]
+    kinematic: true
+  - name: support_plate_050cm2
+    usd_path: Assets/Object/Rigid/stacking_block/03cm/Aligned.usda
+    metadata_path: Assets/Object/Rigid/stacking_block/03cm/metadata.json
+    scale: [0.6, 0.6, 1.0]
+    kinematic: true
+  - name: support_plate_060cm2
+    usd_path: Assets/Object/Rigid/stacking_block/03cm/Aligned.usda
+    metadata_path: Assets/Object/Rigid/stacking_block/03cm/metadata.json
+    scale: [0.6, 0.6, 1.0]
+    kinematic: true
+  - name: support_plate_070cm2
+    usd_path: Assets/Object/Rigid/stacking_block/03cm/Aligned.usda
+    metadata_path: Assets/Object/Rigid/stacking_block/03cm/metadata.json
+    scale: [0.6, 0.6, 1.0]
+    kinematic: true
+  - name: support_plate_080cm2
+    usd_path: Assets/Object/Rigid/stacking_block/03cm/Aligned.usda
+    metadata_path: Assets/Object/Rigid/stacking_block/03cm/metadata.json
+    scale: [0.6, 0.6, 1.0]
+    kinematic: true
+  - name: support_plate_090cm2
+    usd_path: Assets/Object/Rigid/stacking_block/03cm/Aligned.usda
+    metadata_path: Assets/Object/Rigid/stacking_block/03cm/metadata.json
+    scale: [0.6, 0.6, 1.0]
+    kinematic: true
+  - name: support_tray_045cm2
+    usd_path: Assets/Object/Rigid/stacking_block/03cm/Aligned.usda
+    metadata_path: Assets/Object/Rigid/stacking_block/03cm/metadata.json
+    scale: [0.6, 0.6, 1.0]
+    kinematic: true
+  - name: support_tray_065cm2
+    usd_path: Assets/Object/Rigid/stacking_block/03cm/Aligned.usda
+    metadata_path: Assets/Object/Rigid/stacking_block/03cm/metadata.json
+    scale: [0.6, 0.6, 1.0]
+    kinematic: true
+  - name: support_tray_085cm2
+    usd_path: Assets/Object/Rigid/stacking_block/03cm/Aligned.usda
+    metadata_path: Assets/Object/Rigid/stacking_block/03cm/metadata.json
+    scale: [0.6, 0.6, 1.0]
+    kinematic: true
+  - name: support_tray_100cm2
+    usd_path: Assets/Object/Rigid/stacking_block/03cm/Aligned.usda
+    metadata_path: Assets/Object/Rigid/stacking_block/03cm/metadata.json
+    scale: [0.6, 0.6, 1.0]
+    kinematic: true

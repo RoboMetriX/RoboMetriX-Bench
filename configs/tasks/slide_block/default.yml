@@ -1,0 +1,52 @@
+name: continuous_optical_rail
+task: slide_block
+max_steps: 1200
+eef_collision_notes: The rail, end stops and carriage are excluded from planning collisions.
+evaluation:
+  mode: original
+instructions:
+  original: >-
+    Slide the orange-red carriage {target_displacement_cm} cm from its initial position toward the blue end stop along the rail. Allowed displacement error: {tolerance_cm} cm.
+    After completing the task, return both arms to their initial poses, then call done.
+  visual_assisted: >-
+    Slide the orange-red carriage {target_displacement_cm} cm from its initial position toward the blue end stop along the rail. Allowed displacement error: {tolerance_cm} cm.
+    Rulers run alongside the rail.
+    After completing the task, return both arms to their initial poses, then call done.
+  qa: >-
+    Report the direction along the rail toward the blue end stop as an environment XYZ unit vector. Then report the initial environment XYZ position of the center of the carriage's main rectangular top face. Direction error must not exceed {qa_direction_tolerance_deg} degrees and position error {qa_position_tolerance_cm} cm; both must pass. Submit both using answer.
+object_set: ../object_sets/optical_rail.yml
+layout:
+  spawn_clearance_m: 0.0
+target_displacement_range_m: [0.05, 0.20]
+end_stop_clearance_m: 0.05
+position_tolerance_m: 0.001
+success_stability_steps: 10
+reference:
+  carriage_plate_prim: /root/carriage/visual/saddle
+  datum_cap_prim: /root/rail/visual/datum_cap
+  end_cap_prim: /root/rail/visual/end_cap
+qa:
+  tolerance_mm: 1.0
+  angle_tolerance_deg: 0.5
+  numeric_epsilon_mm: 0.00001
+ruler:
+  clearance_m: 0.006
+  width_m: 0.066
+  thickness_m: 0.0003
+  surface_height_m: 0.001
+  minor_interval_mm: 1
+  medium_interval_mm: 5
+  major_interval_mm: 10
+  label_interval_mm: 50
+  tick_lengths_m: [0.004, 0.009, 0.014]
+  tick_widths_m: [0.0005, 0.0020, 0.0034]
+  label_tick_length_m: 0.019
+  label_tick_width_m: 0.0045
+  label_width_m: 0.014
+  label_height_m: 0.034
+  label_spacing_m: 0.022
+  label_stroke_m: 0.004
+  padding_m: 0.003
+  background_color: [0.96, 0.94, 0.85]
+  mark_color: [0.02, 0.02, 0.02]
+  accent_color: [0.85, 0.015, 0.015]

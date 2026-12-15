@@ -1,0 +1,23 @@
+name: flowers_vase_5
+physics:
+  restitution: 0.0
+objects:
+  - name: flower_25_6cm
+    usd_path: Assets/Object/Rigid/flower/arrange_fit/Aligned.usd
+    metadata_path: Assets/Object/Rigid/flower/arrange_fit/metadata.json
+  - &short_flower
+    name: flower_21cm_a
+    usd_path: Assets/Object/Rigid/flower/arrange_short/Aligned.usd
+    metadata_path: Assets/Object/Rigid/flower/arrange_short/metadata.json
+  - <<: *short_flower
+    name: flower_21cm_b
+  - &long_flower
+    name: flower_30_5cm_a
+    usd_path: Assets/Object/Rigid/flower/arrange_long/Aligned.usd
+    metadata_path: Assets/Object/Rigid/flower/arrange_long/metadata.json
+  - <<: *long_flower
+    name: flower_30_5cm_b
+  - name: vase
+    usd_path: Assets/Object/Rigid/vase/arrangement/Aligned.usd
+    metadata_path: Assets/Object/Rigid/vase/arrangement/metadata.json
+    kinematic: true

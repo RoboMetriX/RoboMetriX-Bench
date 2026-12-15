@@ -1,0 +1,10 @@
+name: rotary_pointer
+objects:
+  - name: rotary_pointer
+    usd_path: Assets/Object/Articulation/rotary_pointer/500mm/Aligned.usd
+    metadata_path: Assets/Object/Articulation/rotary_pointer/500mm/metadata.json
+    joint_friction:
+      rotation:
+        static_friction: 0.015
+        dynamic_friction: 0.012
+        viscous_friction: 0.01

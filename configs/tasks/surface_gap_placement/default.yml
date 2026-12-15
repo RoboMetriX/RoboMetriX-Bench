@@ -1,0 +1,52 @@
+name: two_rubik_cube_surface_gap
+task: surface_gap_placement
+max_steps: 2400
+eef_collision_notes: >-
+  Both Rubik's cubes are excluded, including a held cube.
+evaluation:
+  mode: original
+instructions:
+  original: >-
+    Move both Rubik's cubes from their initial positions off the white line and place them side by side
+    along the white line so the gap between their facing surfaces is {target_gap_cm} cm. The gap is the
+    surface-to-surface distance, not the distance between their centres. Place both centres on the
+    line. Either cube may be on the left; the pair may move along the line.
+    Allowed errors: {tolerance_cm} cm for the gap and {line_tolerance_cm} cm for each centre's distance
+    from the line. Keep both cubes upright.
+    Release both cubes after placement. After completing the task, return both arms to their initial poses,
+    then call done.
+  visual_assisted: >-
+    Move both Rubik's cubes from their initial positions off the white line and place them side by side
+    along the white line so the gap between their facing surfaces is {target_gap_cm} cm. The gap is the
+    surface-to-surface distance, not the distance between their centres. A numbered X-axis ruler is
+    available beside the line. Place both centres on the line. Either cube may be on the left; the pair
+    may move along the line.
+    Allowed errors: {tolerance_cm} cm for the gap and {line_tolerance_cm} cm for each centre's distance
+    from the line. Keep both cubes upright.
+    Release both cubes after placement.
+    After completing the task, return both arms to their initial poses, then call done.
+  qa: >-
+    Report the edge length of each Rubik's cube and the Y coordinate of the white line, which runs
+    parallel to X. Number the cubes 1 and 2 by increasing initial centre X, breaking ties by
+    increasing Y; keep this numbering if cubes move. Each absolute error must not exceed
+    {qa_tolerance_cm} cm. Submit cube_1_edge_cm, cube_2_edge_cm and line_y_env_cm using answer.
+object_set: ../object_sets/surface_gap_rubik_cubes.yml
+layout:
+  minimum_object_gap_m: 0.02
+  layout_sampling_attempts: 128
+target_gap_range_cm: [3, 10]
+initial_gap_range_m: [0.03, 0.16]
+initial_gap_difference_m: 0.02
+pair_center_x_range_env_m: [-0.10, 0.10]
+pair_center_y_range_env_m: [-0.12, -0.06]
+line_x_env_m: 0.0
+line_y_range_env_m: [0.09, 0.15]
+line_length_m: 0.60
+gap_tolerance_m: 0.001
+lateral_tolerance_m: 0.001
+measurement_tick_spacing_m: 0.01
+measurement_label_every: 5
+ruler_offset_m: 0.06
+success_stability_steps: 10
+qa:
+  absolute_error_tolerance_m: 0.001

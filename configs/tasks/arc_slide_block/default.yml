@@ -1,0 +1,41 @@
+name: continuous_arc_rail
+task: arc_slide_block
+max_steps: 800
+eef_collision_notes: >-
+  The curved rail, end stops and carriage are excluded from planning collisions.
+evaluation:
+  mode: original
+instructions:
+  original: >-
+    Move the orange-red carriage {target_displacement_cm} cm from its initial position along the curved
+    rail toward the blue end stop. Travel is measured along the arc at the carriage centre mark.
+    Allowed travel error: ±{tolerance_cm} cm. Release the
+    carriage after completing the movement. After completing the task, return both arms to their
+    initial poses, then call done.
+  visual_assisted: >-
+    Move the orange-red carriage {target_displacement_cm} cm from its initial position along the curved
+    rail toward the blue end stop. A numbered curved ruler is available to measure arc travel using
+    the carriage centre mark. Allowed travel error: ±{tolerance_cm} cm. Release the carriage after completing
+    the movement.
+    After completing the task, return both arms to their initial poses, then call done.
+  qa: >-
+    Report the X and Y coordinates of the circle centre and the radius of the arc traced by the
+    orange-red carriage's centre along the curved rail, all in cm.
+    The rail is horizontal. Allowed Euclidean XY centre error: {center_tolerance_cm} cm; allowed
+    absolute radius error: {radius_tolerance_cm} cm. Both must pass. Call answer with answers
+    containing center_x_env_cm, center_y_env_cm and radius_cm, each to three decimal places. Calling
+    answer submits the final coordinates and radius and ends the episode.
+object_set: ../object_sets/arc_rail.yml
+layout:
+  spawn_clearance_m: 0.0
+origin_offset_limit_xy_m: [0.10, 0.10]
+target_displacement_range_m: [0.05, 0.20]
+end_stop_clearance_m: 0.05
+position_tolerance_m: 0.001
+measurement_tick_spacing_m: 0.01
+measurement_label_every: 5
+measurement_radial_offset_m: 0.065
+success_stability_steps: 10
+qa:
+  center_tolerance_m: 0.001
+  radius_tolerance_m: 0.001

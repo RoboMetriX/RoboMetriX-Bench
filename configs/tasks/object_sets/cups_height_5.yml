@@ -1,0 +1,24 @@
+name: cups_height_5
+physics:
+  restitution: 0.0
+objects:
+  - name: cup_15cm
+    usd_path: Assets/Object/Rigid/bubble_tea_cup/500g/Aligned.usd
+    metadata_path: Assets/Object/Rigid/bubble_tea_cup/500g/metadata.json
+  - &short_cup
+    name: cup_13_5cm_a
+    usd_path: Assets/Object/Rigid/bubble_tea_cup/300g/Aligned.usd
+    metadata_path: Assets/Object/Rigid/bubble_tea_cup/300g/metadata.json
+  - <<: *short_cup
+    name: cup_13_5cm_b
+  - &tall_cup
+    name: cup_18cm_a
+    usd_path: Assets/Object/Rigid/bubble_tea_cup/800g/Aligned.usd
+    metadata_path: Assets/Object/Rigid/bubble_tea_cup/800g/metadata.json
+  - <<: *tall_cup
+    name: cup_18cm_b
+  - name: red_region
+    usd_path: Assets/Object/Rigid/cube/red/Aligned.usda
+    metadata_path: Assets/Object/Rigid/cube/red/metadata.json
+    scale: [3.6, 3.6, 0.1]
+    kinematic: true

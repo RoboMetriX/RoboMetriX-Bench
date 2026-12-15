@@ -1,0 +1,7 @@
+name: position_placement_coca
+physics:
+  restitution: 0.0
+objects:
+  - name: coca
+    usd_path: Assets/Object/Rigid/coca/000/Aligned.usd
+    metadata_path: Assets/Object/Rigid/coca/000/metadata.json

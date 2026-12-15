@@ -1,0 +1,14 @@
+name: rectangle_cubes
+physics:
+  restitution: 0.0
+objects:
+  - &cube
+    name: cube_1
+    usd_path: Assets/Object/Rigid/cube/red/Aligned.usda
+    metadata_path: Assets/Object/Rigid/cube/red/metadata.json
+  - <<: *cube
+    name: cube_2
+  - <<: *cube
+    name: cube_3
+  - <<: *cube
+    name: cube_4

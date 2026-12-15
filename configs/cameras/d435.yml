@@ -1,0 +1,9 @@
+model: Intel RealSense D435
+width: 640
+height: 480
+update_period_s: 0.03333333333333333
+data_types: [rgb, distance_to_image_plane]
+focal_length_mm: 13.0
+horizontal_aperture_mm: 20.955
+vertical_aperture_mm: 15.71625
+clipping_range_m: [0.0001, 10.0]

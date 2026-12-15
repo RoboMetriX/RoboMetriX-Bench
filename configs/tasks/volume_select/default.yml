@@ -1,0 +1,38 @@
+name: cuboid_volumes
+task: volume_select
+max_steps: 2000
+eef_collision_notes: >-
+  All cuboids are excluded, including a held cuboid.
+evaluation:
+  mode: original
+instructions:
+  original: >-
+    Select the cuboid with a volume of {target_volume_cm3} cubic centimetres (cm^3). Place the selected
+    cuboid fully inside the central white region. Keep all other cuboids outside the
+    white region. Release the cuboid after placement. After completing the task, return both arms
+    to their initial poses, then call done.
+  visual_assisted: >-
+    Select the cuboid with a volume of {target_volume_cm3} cubic centimetres (cm^3). Numbered X and Y rulers
+    frame the candidate area, and a vertical Z ruler is available for height measurement. Place the
+    selected cuboid fully inside the central white region. Keep all other cuboids outside the
+    white region. Release the cuboid after placement. After completing the task, return both arms
+    to their initial poses, then call done.
+  qa: >-
+    Estimate the volume of every cuboid. Number the objects item_1 through
+    item_5 by increasing initial centre X, breaking ties by increasing Y; keep this numbering
+    if objects move. Call answer with answers containing one volume estimate for each item, in
+    cm^3 to three decimal places. Each absolute error must not exceed {qa_tolerance_cm3} cm^3. Submit your best
+    estimates even if uncertain. Calling answer submits the final answers and ends the episode.
+object_set: ../object_sets/cuboids_volume_5.yml
+layout:
+  minimum_object_gap_m: 0.015
+region_position_env_xy_m: [0.0, 0.0]
+region_size_m: [0.18, 0.18]
+region_color_rgb: [1.0, 1.0, 1.0]
+source_x_range_env_m: [-0.50, 0.50]
+measurement_axis_margin_m: 0.04
+measurement_tick_spacing_m: 0.01
+measurement_label_every: 5
+success_stability_steps: 10
+qa:
+  absolute_error_tolerance_m3: 0.000005

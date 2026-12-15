@@ -1,0 +1,38 @@
+name: rectangle_formation
+task: rectangle_formation
+max_steps: 3600
+eef_collision_notes: >-
+  All four bottles are excluded from collision checking, including any held bottle.
+evaluation:
+  mode: original
+
+instructions:
+  original: >-
+    Arrange the four bottles into an axis-aligned rectangle {width_cm} cm along environment +X
+    and {height_cm} cm along +Y, starting at the red cross (minimum X, minimum Y).
+    Use each bottle's projected geometric center as a vertex, within {position_tolerance_cm} cm of its target.
+    Keep all four bottles upright.
+    After completing the task, return both arms to their initial poses, then call done.
+  visual_assisted: >-
+    Arrange the four bottles into an axis-aligned rectangle {width_cm} cm along environment +X
+    and {height_cm} cm along +Y, starting at the red cross (minimum X, minimum Y).
+    Numbered rulers run along +X and +Y from the red cross.
+    Use each bottle's projected geometric center as a vertex, within {position_tolerance_cm} cm of its target.
+    Keep all four bottles upright.
+    After completing the task, return both arms to their initial poses, then call done.
+  qa: >-
+    Estimate the red cross intersection in environment X and Y.
+    Submit anchor_x_env_cm and anchor_y_env_cm using answer; planar error must not exceed
+    {qa_position_tolerance_cm} cm.
+
+object_set: ../object_sets/rectangle_bottles.yml
+layout:
+  minimum_object_gap_m: 0.02
+width_range_cm: [20, 30]
+height_range_cm: [14, 18]
+target_x_range_env_m: [-0.30, 0.18]
+target_y_range_env_m: [-0.01, 0.18]
+source_x_range_env_m: [-0.42, 0.42]
+source_y_range_env_m: [-0.20, -0.04]
+position_tolerance_m: 0.001
+qa_position_tolerance_m: 0.001

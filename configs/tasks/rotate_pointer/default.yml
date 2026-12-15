@@ -1,0 +1,40 @@
+name: clockwise_rotary_pointer
+task: rotate_pointer
+max_steps: 1200
+eef_collision_notes: >-
+  The entire pointer assembly, including the base, pivot, and pointer, is excluded from
+  collision checking.
+
+evaluation:
+  mode: original
+instructions:
+  original: >-
+    Rotate the pointer {target_angle_deg} degrees clockwise from the red zero mark, viewed from
+    above.
+    Angular error must not exceed {angle_tolerance_deg} degrees.
+    After completing the task, return both arms to their initial poses, then call done.
+  visual_assisted: >-
+    Rotate the pointer {target_angle_deg} degrees clockwise from the red zero mark, viewed from
+    above.
+    A numbered dial scale surrounds the pointer.
+    Angular error must not exceed {angle_tolerance_deg} degrees.
+    After completing the task, return both arms to their initial poses, then call done.
+  qa: >-
+    Estimate the pointer's pivot center in environment X and Y.
+    Submit pivot_x_env_cm and pivot_y_env_cm using answer; planar error must not exceed
+    {qa_position_tolerance_cm} cm.
+
+object_set: ../object_sets/rotary_pointer.yml
+layout:
+  spawn_clearance_m: 0.0
+dial_center_x_range_env_m: [-0.1, 0.1]
+dial_center_y_range_env_m: [-0.10, 0.10]
+target_angle_range_deg: [30, 270]
+angle_tolerance_deg: 0.5
+qa_position_tolerance_m: 0.001
+markers:
+  zero_mark_prim_path: /root/base/visual/zero_mark
+  surface_clearance_m: 0.0005
+  zero_color_rgb: [0.72, 0.012, 0.008]
+  tick_color_rgb: [0.02, 0.02, 0.02]
+success_stability_steps: 10

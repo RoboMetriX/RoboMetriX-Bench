@@ -1,0 +1,37 @@
+name: push_apple
+task: push_object
+max_steps: 1200
+eef_collision_notes: >-
+  The apple is excluded from collision checking, including while held.
+
+evaluation:
+  mode: original
+instructions:
+  original: >-
+    Push the apple {distance_cm} cm along environment {direction}, measured by the displacement
+    of its geometric center projected onto the tabletop.
+    Final position error must not exceed {position_tolerance_cm} cm.
+    Slide it along the tabletop without lifting or carrying it.
+    After completing the task, return both arms to their initial poses, then call done.
+  visual_assisted: >-
+    Push the apple {distance_cm} cm along environment {direction}, measured by the displacement
+    of its geometric center projected onto the tabletop.
+    A numbered ruler runs along the push direction.
+    Final position error must not exceed {position_tolerance_cm} cm.
+    Slide it along the tabletop without lifting or carrying it.
+    After completing the task, return both arms to their initial poses, then call done.
+  qa: >-
+    Estimate the initial projected center of the apple in environment X and Y.
+    Submit center_x_env_cm and center_y_env_cm using answer; planar error must not exceed
+    {qa_position_tolerance_cm} cm.
+
+object_set: ../object_sets/apple.yml
+layout: {}
+directions: [+X, -X, +Y, -Y]
+distance_range_cm: [5, 20]
+initial_x_range_env_m: [-0.20, 0.20]
+initial_y_range_env_m: [-0.10, 0.10]
+# 仿真测得的桌面静止姿态；更换物体或碰撞参数后需重新测量。
+rest_orientation_env_xyzw: [-0.02975, 0.00922, 0.0, 0.99951485]
+position_tolerance_m: 0.001
+qa_position_tolerance_m: 0.001

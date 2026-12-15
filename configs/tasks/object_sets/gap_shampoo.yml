@@ -1,0 +1,16 @@
+name: gap_shampoo
+physics:
+  restitution: 0.0
+objects:
+  - name: reference_block
+    usd_path: Assets/Object/Rigid/area_block/08x04x02/Aligned.usda
+    metadata_path: Assets/Object/Rigid/area_block/08x04x02/metadata.json
+    kinematic: true
+  - name: left_bottle
+    usd_path: Assets/Object/Rigid/shampoo/000/Aligned.usd
+    metadata_path: Assets/Object/Rigid/shampoo/000/metadata.json
+    scale: [0.4, 0.4, 0.4]
+  - name: right_bottle
+    usd_path: Assets/Object/Rigid/shampoo/000/Aligned.usd
+    metadata_path: Assets/Object/Rigid/shampoo/000/metadata.json
+    scale: [0.44, 0.44, 0.44]

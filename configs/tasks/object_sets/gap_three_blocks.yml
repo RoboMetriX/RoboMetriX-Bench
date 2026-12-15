@@ -1,0 +1,14 @@
+name: gap_three_blocks
+physics:
+  restitution: 0.0
+objects:
+  - name: reference_block
+    usd_path: Assets/Object/Rigid/area_block/08x04x02/Aligned.usda
+    metadata_path: Assets/Object/Rigid/area_block/08x04x02/metadata.json
+    kinematic: true
+  - name: left_block
+    usd_path: Assets/Object/Rigid/building_blocks/073/Aligned.usd
+    metadata_path: Assets/Object/Rigid/building_blocks/073/metadata.json
+  - name: right_block
+    usd_path: Assets/Object/Rigid/building_blocks/074/Aligned.usd
+    metadata_path: Assets/Object/Rigid/building_blocks/074/metadata.json

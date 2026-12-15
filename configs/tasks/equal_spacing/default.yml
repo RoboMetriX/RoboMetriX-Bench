@@ -1,0 +1,59 @@
+name: bowls
+task: equal_spacing
+max_steps: 2400
+eef_collision_notes: Movable objects, including held objects, are excluded from planning collisions.
+evaluation:
+  mode: original
+instructions:
+  original: >-
+    Place the first bowl with its bottom center at the intersection of the red and white lines. Then place the other three bowls along the white line in the arrow direction, so that all four bowls are equally spaced, with consecutive bottom centers {spacing_cm} cm apart. Allowed errors: {spacing_tolerance_cm} cm for spacing and {target_tolerance_cm} cm for position. Keep all bowls upright.
+    After completing the task, return both arms to their initial poses, then call done.
+  visual_assisted: >-
+    Place the first bowl with its bottom center at the intersection of the red and white lines. Then place the other three bowls along the white line in the arrow direction, so that all four bowls are equally spaced, with consecutive bottom centers {spacing_cm} cm apart. Allowed errors: {spacing_tolerance_cm} cm for spacing and {target_tolerance_cm} cm for position. Keep all bowls upright.
+    A ruler runs alongside the white line.
+    After completing the task, return both arms to their initial poses, then call done.
+  qa: >-
+    Report the environment XY coordinates of the intersection of the red and white lines. Planar error must not exceed {qa_tolerance_cm} cm. Submit start_x_cm and start_y_cm using answer.
+object_set: ../object_sets/equal_spacing_bowls.yml
+layout:
+  minimum_object_gap_m: 0.02
+spacing_values_m: [0.14, 0.17, 0.20, 0.22]
+line_start_x_range_env_m: [-0.45, -0.15]
+line_y_range_env_m: [0.04, 0.08]
+line_length_range_m: [0.80, 0.85]
+source_x_range_env_m: [-0.45, 0.45]
+source_y_range_env_m: [-0.20, 0.10]
+reference_point_object_m: [0.0, 0.0, 0.0]
+target_tolerance_m: 0.001
+spacing_tolerance_m: 0.001
+success_stability_steps: 10
+qa:
+  numeric_epsilon_m: 0.000001
+  position_tolerance_m: 0.001
+visuals:
+  line_color: [0.95, 0.95, 0.95]
+  start_color: [0.95, 0.04, 0.04]
+  ruler:
+    offset_y_m: 0.10
+    width_m: 0.075
+    thickness_m: 0.0006
+    z_offset_m: 0.0015
+    mark_offset_m: 0.0002
+    tick_interval_cm: 1
+    label_interval_cm: 5
+    minor_tick_length_m: 0.010
+    major_tick_length_m: 0.018
+    stroke_width_m: 0.002
+    label_width_m: 0.012
+    label_height_m: 0.028
+    label_spacing_m: 0.016
+    padding_m: 0.004
+    background_color: [0.96, 0.94, 0.85]
+    mark_color: [0.03, 0.03, 0.03]
+  line_width_m: 0.004
+  line_thickness_m: 0.001
+  line_z_offset_m: 0.0005
+  start_size_m: [0.005, 0.14, 0.001]
+  start_z_offset_m: 0.0001
+  arrow_offset_m: 0.012
+  arrow_length_m: 0.034

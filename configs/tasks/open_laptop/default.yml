@@ -1,0 +1,36 @@
+name: open_laptop_to_angle
+task: open_laptop
+max_steps: 1800
+eef_collision_notes: >-
+  The fixed laptop base and hinged screen are excluded, including while the screen is grasped.
+evaluation:
+  mode: original
+instructions:
+  original: >-
+    Open the laptop screen to {target_angle_deg} degrees relative to its fixed base;
+    closed is 0 degrees and upright is 90 degrees. Final absolute error must be at most
+    {tolerance_deg} degrees. Release the screen and withdraw.
+    After completing the task, return both arms to their initial poses, then call done.
+  visual_assisted: >-
+    Open the laptop screen to {target_angle_deg} degrees relative to its fixed base;
+    closed is 0 degrees and upright is 90 degrees. Final absolute error must be at most
+    {tolerance_deg} degrees. A numbered angular scale is provided beside
+    the hinge. Release the screen and withdraw.
+    After completing the task, return both arms to their initial poses, then call done.
+  qa: >-
+    Estimate the initial hinge center Y coordinate in the environment frame
+    and the screen's initial opening angle relative to its base. Closed is
+    0 degrees and upright is 90 degrees. Submit hinge_y_env_cm
+    and initial_angle_deg with answer. Y error must be at most {qa_position_tolerance_cm} cm
+    and angle error at most {qa_angle_tolerance_deg} degrees; both must pass.
+object_set: ../object_sets/laptop.yml
+layout:
+  spawn_clearance_m: 0.0
+laptop_center_x_range_env_m: [-0.05, 0.05]
+laptop_center_y_range_env_m: [-0.05, 0.05]
+initial_angle_range_deg: [20, 40]
+target_angle_range_deg: [90, 120]
+angle_tolerance_deg: 0.5
+qa_position_tolerance_m: 0.001
+qa_angle_tolerance_deg: 0.5
+success_stability_steps: 30

@@ -1,0 +1,40 @@
+name: screwdriver_y_axis
+task: length_select
+max_steps: 1600
+eef_collision_notes: >-
+  The fixed toolbox is included with its opening preserved. Screwdrivers, including a held screwdriver, are excluded.
+evaluation:
+  mode: original
+instructions:
+  original: >-
+    Pick up the screwdriver whose total tip-to-handle-end length is {target_length_cm} cm and place it
+    completely inside the open toolbox. Keep all other screwdrivers outside the toolbox. Release
+    the screwdriver after placement. After completing the task, return both arms to their initial
+    poses, then call done.
+  visual_assisted: >-
+    Pick up the screwdriver whose total tip-to-handle-end length is {target_length_cm} cm and place it
+    completely inside the open toolbox. Keep all other screwdrivers outside the toolbox. A numbered
+    {measurement_axis}-axis ruler and a red zero-reference line are available. Release the
+    screwdriver after placement. After completing the task, return both arms to their initial poses,
+    then call done.
+  qa: >-
+    Estimate the total tip-to-handle-end length of each of the five screwdrivers. The screwdrivers
+    lie in parallel lanes; number the lanes lane_1 through lane_5 by increasing {lane_axis}, and keep
+    this numbering if screwdrivers move. Each absolute error must not exceed {qa_tolerance_cm} cm.
+    Call answer with answers containing one estimate per lane. Submit your best
+    estimates even if uncertain. Calling answer submits the final answers and ends the episode.
+qa:
+  absolute_error_tolerance_m: 0.001
+object_set: ../object_sets/screwdrivers_toolbox.yml
+toolbox_name: toolbox
+toolbox_position_env_xy_m: [0.0, 0.0]
+measurement_axis: y
+measurement_zero_env_xy_m: [-0.40, -0.14]
+measurement_lane_size_m: [0.25, 0.05]
+measurement_lane_spacing_m: 0.06
+measurement_axis_length_m: 0.30
+interior_lower_toolbox_m: [-0.152, -0.099, -0.150]
+interior_upper_toolbox_m: [0.152, 0.086, -0.040]
+layout:
+  minimum_object_gap_m: 0.015
+success_stability_steps: 10

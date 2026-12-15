@@ -1,0 +1,15 @@
+policy_name: Direct EEF Agent
+planning_mode: joint
+base_url: https://open.bigmodel.cn/api/v1
+api_protocol: responses
+model: glm-5.3-flash
+reasoning_effort: high
+image_history: recent
+max_llm_calls: 100
+timeout_s: 600.0
+max_retries: 5
+camera_map:
+  cam_head: overhead_camera
+  cam_left_wrist: left_robot_camera
+  cam_right_wrist: right_robot_camera
+pricing: null

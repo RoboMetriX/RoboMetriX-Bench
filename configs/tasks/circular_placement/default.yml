@@ -1,0 +1,42 @@
+name: three_dolls
+task: circular_placement
+max_steps: 3600
+eef_collision_notes: >-
+  All three dolls are excluded, including a held doll.
+evaluation:
+  mode: original
+instructions:
+  original: >-
+    Place the three doll centers projected onto the tabletop at radius {radius_cm} cm from the red point,
+    at angles {angles_deg} degrees. The white arrow is +X (0 degrees); angles increase
+    toward +Y, counterclockwise from above. Any doll may occupy any target, but each
+    target must have exactly one doll. Each XY error must not exceed
+    {position_tolerance_cm} cm. All dolls must rest separately on the table, upright, and be
+    released; final yaw is unrestricted.
+    After completing the task, return both arms to their initial poses, then call done.
+  visual_assisted: >-
+    Place the three doll centers projected onto the tabletop at radius {radius_cm} cm from the red point,
+    at angles {angles_deg} degrees. The white arrow is +X (0 degrees); angles increase
+    toward +Y, counterclockwise from above. Any doll may occupy any target, but each
+    target must have exactly one doll. Each XY error must not exceed
+    {position_tolerance_cm} cm. All dolls must rest separately on the table, upright, and be
+    released; final yaw is unrestricted.
+    A numbered polar scale is provided on the table.
+    After completing the task, return both arms to their initial poses, then call done.
+  qa: >-
+    Report the initial red circle-center mark in environment XY using
+    center_x_env_cm and center_y_env_cm with answer. Total XY error must not exceed
+    {qa_tolerance_cm} cm. The initial doll positions do not define the circle center.
+object_set: ../object_sets/circular_dolls.yml
+layout:
+  minimum_object_gap_m: 0.03
+center_x_range_env_m: [-0.06, 0.06]
+center_y_range_env_m: [-0.02, 0.02]
+source_x_range_env_m: [-0.40, 0.40]
+source_y_range_env_m: [-0.18, 0.12]
+radius_values_m: [0.10, 0.15, 0.20]
+start_angle_values_deg: [0, 30, 60, 90]
+position_tolerance_m: 0.001
+qa:
+  position_tolerance_m: 0.001
+success_stability_steps: 10

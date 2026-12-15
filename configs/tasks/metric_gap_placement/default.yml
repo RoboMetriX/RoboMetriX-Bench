@@ -1,0 +1,66 @@
+name: gap_shampoo
+task: metric_gap_placement
+max_steps: 2400
+eef_collision_notes: The fixed reference block is included in planning collisions. Shampoo bottles, including held bottles, are excluded.
+evaluation:
+  mode: original
+instructions:
+  original: >-
+    Place the two shampoo bottles on opposite sides of the fixed wooden block along the white line, keeping the initially left bottle on the left and the initially right bottle on the right. Align each bottle’s bottom center with the white line.
+    Measured along the white line, leave a clear gap of {left_gap_cm} cm between the facing surfaces of the left bottle and the wooden block, and {right_gap_cm} cm between the facing surfaces of the wooden block and the right bottle. These are surface-to-surface gaps, not center-to-center distances. Allowed errors: {tolerance_cm} cm for each gap and {line_tolerance_cm} cm for alignment with the white line. Keep both bottles upright.
+    After completing the task, return both arms to their initial poses, then call done.
+  visual_assisted: >-
+    Place the two shampoo bottles on opposite sides of the fixed wooden block along the white line, keeping the initially left bottle on the left and the initially right bottle on the right. Align each bottle’s bottom center with the white line.
+    Measured along the white line, leave a clear gap of {left_gap_cm} cm between the facing surfaces of the left bottle and the wooden block, and {right_gap_cm} cm between the facing surfaces of the wooden block and the right bottle. These are surface-to-surface gaps, not center-to-center distances. Allowed errors: {tolerance_cm} cm for each gap and {line_tolerance_cm} cm for alignment with the white line. Keep both bottles upright.
+    A ruler runs alongside the white line.
+    After completing the task, return both arms to their initial poses, then call done.
+  qa: >-
+    Report the center of the fixed wooden block in environment XY. Planar error must not exceed {qa_tolerance_cm} cm. Submit reference_x_cm and reference_y_cm using answer.
+object_set: ../object_sets/gap_shampoo.yml
+reference_name: reference_block
+left_name: left_bottle
+right_name: right_bottle
+left_gap_range_m: [0.04, 0.10]
+right_gap_range_m: [0.04, 0.10]
+gap_tolerance_m: 0.001
+lateral_tolerance_m: 0.001
+reference_x_range_env_m: [-0.10, 0.10]
+line_y_range_env_m: [0.04, 0.08]
+line_length_range_m: [0.70, 0.85]
+left_source_x_range_env_m: [-0.38, -0.24]
+right_source_x_range_env_m: [0.24, 0.38]
+source_y_range_env_m: [-0.16, -0.08]
+visuals:
+  ruler:
+    offset_y_m: 0.10
+    width_m: 0.075
+    thickness_m: 0.0006
+    z_offset_m: 0.0015
+    mark_offset_m: 0.0002
+    tick_interval_cm: 1
+    label_interval_cm: 5
+    minor_tick_length_m: 0.010
+    major_tick_length_m: 0.018
+    stroke_width_m: 0.002
+    label_width_m: 0.012
+    label_height_m: 0.028
+    label_spacing_m: 0.016
+    padding_m: 0.004
+    background_color: [0.96, 0.94, 0.85]
+    mark_color: [0.03, 0.03, 0.03]
+  line_color: [0.95, 0.95, 0.95]
+  line_border_color: [0.12, 0.10, 0.08]
+  line_z_offset_m: 0.0005
+  line_width_m: 0.008
+  line_border_width_m: 0.014
+  line_border_depth_offset_m: 0.0001
+  line_thickness_m: 0.001
+  arrow_offset_m: 0.012
+  arrow_length_m: 0.034
+  arrow_width_m: 0.006
+layout:
+  minimum_object_gap_m: 0.02
+success_stability_steps: 10
+qa:
+  numeric_epsilon_m: 0.000001
+  reference_tolerance_m: 0.001

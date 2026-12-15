@@ -1,0 +1,11 @@
+name: directed_rods
+physics:
+  restitution: 0.0
+objects:
+  - name: reference_rod
+    usd_path: Assets/Object/Rigid/directed_rod/240mm/Aligned.usda
+    metadata_path: Assets/Object/Rigid/directed_rod/240mm/metadata.json
+    kinematic: true
+  - name: movable_rod
+    usd_path: Assets/Object/Rigid/directed_rod/180mm/Aligned.usda
+    metadata_path: Assets/Object/Rigid/directed_rod/180mm/metadata.json

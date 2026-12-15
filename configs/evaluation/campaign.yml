@@ -1,0 +1,14 @@
+output_dir: outputs/campaign
+evaluation_set: outputs/evaluation-sets/franka-100-109.json
+robot_config: configs/robots/franka_panda.yml
+nodes: [node-a]
+workers_per_gpu: 1
+min_free_gpu_mib: 11264
+cpu_threads: 4
+seed_retries: 2
+worker_idle_timeout: 900
+refresh_seconds: 10
+models:
+  - policy_config: configs/policies/direct_eef.yml
+    max_workers: {qa: 1, original: 1}
+    initial_episode_seconds: {qa: 900, original: 1800}

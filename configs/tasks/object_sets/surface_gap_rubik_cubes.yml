@@ -1,0 +1,10 @@
+name: surface_gap_rubik_cubes
+physics:
+  restitution: 0.0
+objects:
+  - name: rubik_cube_a
+    usd_path: Assets/Object/Rigid/rubik_cube/057mm/Aligned.usd
+    metadata_path: Assets/Object/Rigid/rubik_cube/057mm/metadata.json
+  - name: rubik_cube_b
+    usd_path: Assets/Object/Rigid/rubik_cube/057mm/Aligned.usd
+    metadata_path: Assets/Object/Rigid/rubik_cube/057mm/metadata.json

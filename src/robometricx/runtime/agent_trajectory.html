@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoboMetricX · Agent trajectory</title>
+<style>
+:root{color-scheme:light;--bg:#f5f6f8;--paper:#fff;--ink:#202a35;--muted:#6a7787;--line:#e2e7ee;--blue:#4166c5;--purple:#7655ad;--green:#25816a;--red:#bf4949}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 system-ui,-apple-system,sans-serif}
+main{width:100%;padding:24px clamp(16px,2.2vw,48px) 70px}header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:20px}
+.eyebrow{font-size:11px;letter-spacing:2px;color:var(--muted)}h1{font-size:25px;font-weight:650;letter-spacing:-.5px;margin:5px 0}h2{font-size:18px;margin:0}h3{font-size:16px;margin:0}h4{font-size:12px;line-height:1.4;font-weight:600;margin:0 0 6px;color:var(--muted)}
+p{margin:10px 0}.muted,.note{color:var(--muted)}.note{font-size:12px}.prose{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;border:1px solid var(--line);background:var(--paper);border-radius:7px;padding:6px 11px;color:var(--muted);cursor:pointer}button:hover{border-color:var(--blue);color:var(--blue)}button:disabled{opacity:.4;cursor:default}
+.badge{font-size:11px;padding:4px 9px;border-radius:5px;background:#e9f4ef;color:var(--green);white-space:nowrap}.badge.error{background:#fbecea;color:var(--red)}.badge.pending{background:#eef2fa;color:var(--blue)}
+.hero{background:#121b26;border-radius:12px;overflow:hidden;box-shadow:0 8px 30px #15213212}.video-title,.video-note{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:15px 20px;color:#f2f5fa}.video-title a{color:#a8c3ff;font-size:12px}
+video{display:block;width:100%;aspect-ratio:16/9;background:#0d131b;object-fit:contain}.hero video,#recording img{max-height:54vh}video[hidden],#recording[hidden]{display:none}#recording img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}
+.video-note{padding:10px 20px;color:#a5b4c8;font-size:12px;border-top:1px solid #293444}.video-note button{background:transparent;border-color:#35445b;color:#c4d5ee;font-size:12px}
+.task{border:1px solid var(--line);background:var(--paper);padding:20px 23px;border-radius:10px;margin:18px 0 28px}.task>p{font-size:16px;margin:8px 0 14px}
+.prompt{border:1px solid var(--line);background:var(--paper);padding:15px 22px;border-radius:10px;margin:0 0 24px}.prompt-section{margin-top:16px}.prompt-section h4{margin-bottom:8px}.prompt-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;font-size:13px;padding:13px 15px;background:#f6f8fb;border-radius:7px}.round-prompt{margin-top:15px}
+.meta{display:flex;gap:20px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.meta b{font-weight:500;color:var(--ink)}
+.outcome{border-top:1px solid var(--line);margin-top:17px;padding-top:15px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}.metric span{display:block;font-size:11px;color:var(--muted)}.metric strong{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.flow-title{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:30px 0 10px 36px;padding:12px 0;position:sticky;top:0;z-index:2;background:var(--bg)}.flow-title p{font-size:12px;color:var(--muted);margin:4px 0}
+.flow{position:relative}.flow:before{content:"";position:absolute;top:0;bottom:0;left:10px;width:1px;background:#d7dfea}
+.round{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:11px;margin:0 0 25px 36px;scroll-margin-top:100px;overflow:visible}
+.round:before{content:"";position:absolute;top:22px;left:-32px;width:11px;height:11px;border-radius:50%;background:var(--blue);border:3px solid var(--bg);box-shadow:0 0 0 1px #c3cfe4}
+.round.has-error:before{background:var(--red)}.round.is-playing{outline:2px solid #a5b9e5}.round-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid #edf0f5}.round-head h3{line-height:1.4}.round-head .note{font-size:11px;line-height:1.4;margin-top:3px}
+.round-body{padding:12px 16px 14px}.round-context{min-width:0}.round-context>:first-child{margin-top:0}.block{padding-top:10px}.block+.block{margin-top:10px;border-top:1px solid #eef1f5}
+.observation{margin:8px 0 0}summary{cursor:pointer;color:var(--muted);font-size:12px}summary:hover{color:var(--blue)}.images{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 0}
+figure{margin:0;min-width:0}figure img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#111a23;border-radius:6px;cursor:zoom-in}figcaption{font-size:11px;color:var(--muted);padding-top:5px}
+.thought{background:#f6f3fb;border-left:3px solid #b3a0d4;border-radius:0 7px 7px 0;padding:8px 10px;margin-top:8px}.thought h4{color:var(--purple)}.thought p{font-size:14px;line-height:1.65;margin:0}
+.tool-name{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:6px}.tool-name code{font:12px ui-monospace,monospace;background:#eef2fa;color:var(--blue);border-radius:5px;padding:4px 8px;overflow-wrap:anywhere}.tool-name span{font-size:12px;color:var(--muted)}
+.clip{margin-top:13px}.execution-after{margin-top:16px}.clip-player{border-radius:8px;overflow:hidden;background:#121b26}.clip-controls{padding:11px 13px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.clip-controls button,.clip-controls select{font:12px system-ui,sans-serif;background:#202d3d;border:1px solid #3a4a60;color:#e0e8f4;border-radius:6px;padding:5px 9px}.clip-controls input{flex:1;min-width:100px;accent-color:#a7c1ff}.clip-time{font-size:11px;color:#b7c5d9;white-space:nowrap}.clip-message{font-size:12px;color:var(--muted);margin:9px 0 0}
+.targets{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.target{padding:4px 8px;border:1px solid #e5eaf0;border-radius:6px;font-size:12px;background:#fafbfd}.target span{color:var(--muted);margin-right:6px}.target b{font-weight:550;font-variant-numeric:tabular-nums}
+.feedback{border-left:2px solid #d9e0ec;padding:0 0 0 13px;margin:6px 0}.feedback p{margin:3px 0;font-size:13px;line-height:1.65}.feedback h4{margin:0 0 4px}.plan{display:inline-block;font-size:11px;line-height:1.4;color:var(--green);margin:6px 12px 6px 0}.plan.error{color:var(--red)}
+.execution{margin-top:17px;padding-top:14px;border-top:1px solid #edf0f5}.execution-line{display:flex;align-items:center;justify-content:space-between;gap:12px}.execution-line p{margin:0;font-size:12px;color:var(--green)}.execution button{font-size:12px}
+.retry{font-size:12px;color:var(--red);margin-top:15px}.result{margin-left:36px;padding:22px;background:var(--paper);border:1px solid var(--line);border-radius:10px;scroll-margin-top:20px}.result.error{border-color:#e9c6c1}.result h3{margin-bottom:8px}
+footer{margin:24px 0 0 36px;font-size:11px;color:var(--muted)}
+.clip-player video{max-height:28vh}.round .images{max-width:calc(clamp(72px,12vh,130px)*4 + 20px)}.execution{min-width:0}.execution-line{flex-wrap:wrap}.execution-line button{font-size:11px}
+@media(min-width:820px){.has-execution .round-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:22px;align-items:start}.has-execution .execution{margin:0;padding:0 0 0 22px;border-top:0;border-left:1px solid var(--line)}}
+dialog{border:0;border-radius:10px;padding:14px;background:#fff;max-width:96vw}dialog::backdrop{background:#111b2bce}dialog img{display:block;max-width:88vw;max-height:82vh}dialog button{float:right;margin-bottom:10px}
+[hidden]{display:none!important}
+@media(max-width:650px){main{padding:18px 12px 50px}header{align-items:flex-start}.task{padding:16px}.flow-title,footer{margin-left:25px}.round,.result{margin-left:25px}.round:before{left:-21px}.round-head{padding:13px}.round-body{padding:13px}.images{gap:6px}.thought{padding:12px}.thought p{font-size:14px}.video-title,.video-note{padding:11px 13px}.video-note{flex-wrap:wrap}.outcome{gap:15px}.metric strong{font-size:16px}.flow-title button{font-size:11px}.execution-line{align-items:flex-start}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="eyebrow">RoboMetricX / AGENT TRAJECTORY</div><h1 id="episode">Agent trajectory</h1><div id="subtitle" class="note"></div></div><span id="status" class="badge pending">运行中</span></header>
+<section id="hero" class="hero">
+<div class="video-title"><h2>全程视频</h2><a id="video-download" hidden download>下载视频 ↗</a></div>
+<div id="recording"><img id="poster" alt="视频录制中 · 俯视画面"></div>
+<video id="video" hidden controls playsinline preload="metadata" aria-label="完整机械臂执行视频"></video>
+<div class="video-note"><span id="video-note">运行结束后生成视频 · 俯视与双腕画面</span><button id="video-position" hidden>定位到当前轮次 ↓</button></div>
+</section>
+<section class="task"><div class="eyebrow">任务目标</div><p id="instruction">等待任务开始</p><div class="meta"><span>模式 <b id="evaluation-mode">—</b></span><span>机器人 <b id="robot">—</b></span><span>模型 <b id="model">—</b></span><span>Seed <b id="seed">—</b></span><span><b id="calls">0</b> 轮决策</span><span><b id="steps">0</b> 个控制步</span><span>耗时 <b id="elapsed">0s</b></span></div><div id="outcome" class="outcome" hidden></div></section>
+<section id="prompt" class="prompt" hidden></section>
+<div class="flow-title"><div><h2>决策与行动</h2><p>看到了什么 → 如何判断 → 调用工具 → 执行反馈</p></div><button id="next-error">下一处异常 ↓</button></div>
+<section id="flow" class="flow" aria-label="按轮次呈现的 agent 轨迹"></section>
+<section id="result" class="result" hidden></section>
+<footer>位置为世界坐标系中的抓取点；角度以垂直向下为参考。视频按仿真时间播放，轮次时间为实际耗时。点击图像可查看原图。</footer>
+</main>
+<dialog id="image-dialog"><button id="close-image">关闭 ✕</button><img id="large-image" alt="模型看到的原图"></dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const seen=new Set(),rounds=[],requestRounds=new Map();
+const cameraNames={cam_head:"俯视",cam_left_wrist:"左腕",cam_right_wrist:"右腕"};
+const armNames={left:"左臂",right:"右臂"};
+let metadata={},current=null,active=null,playingVideo=null,previousImages="",promptSignature="",byteOffset=0,partial="",decoder=new TextDecoder(),polling=false,finished=false;
+const el=(tag,text,className)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(className)node.className=className;return node};
+function gallery(parent,images){
+ const grid=el("div",undefined,"images");
+ for(const item of images){
+  const figure=el("figure"),image=el("img");image.src=item.path;image.alt=cameraNames[item.camera]||item.camera;image.loading="lazy";
+  image.onclick=()=>{$("large-image").src=item.path;$("image-dialog").showModal()};
+  figure.append(image,el("figcaption",image.alt));grid.append(figure);
+ }
+ parent.append(grid);
+}
+function seekFrame(step){
+ $("video").currentTime=(step+0.5)*metadata.control_dt_s;
+ $("hero").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function videoButton(step,label){
+ const button=el("button",label);button.dataset.step=step;button.disabled=!$("video").getAttribute("src");button.onclick=()=>seekFrame(step);return button;
+}
+function updateRound(round,label,failed=false){
+ round.badge.textContent=label;round.badge.className="badge"+(failed?" error":"");
+ if(failed){round.failed=true;round.article.classList.add("has-error")}
+}
+function beginRound(event){
+ const article=el("article",undefined,"round"),head=el("div",undefined,"round-head"),heading=el("div"),badge=el("span","等待模型","badge pending"),body=el("div",undefined,"round-body"),context=el("div",undefined,"round-context");
+ const number=rounds.length+1;article.id="round-"+number;
+ heading.append(el("h3","第 "+number+" 轮"),el("div",event.time_s.toFixed(1)+"s · Step "+event.control_step,"note"));head.append(heading,badge);body.append(context);article.append(head,body);$("flow").append(article);
+ const observation=el("details",undefined,"observation"),signature=event.images.map(image=>image.path).join("|"),same=signature===previousImages;
+ observation.open=!same;observation.append(el("summary","模型看到的画面"+(same?" · 与上一轮相同":"")));
+ const prompt=el("details",undefined,"round-prompt");prompt.append(el("summary","本轮观测提示词 · User 原文"),el("div",event.prompt,"prompt-text"));context.append(prompt);
+ gallery(observation,event.images);context.append(observation);previousImages=signature;
+ const round={number,article,body,context,badge,poster:event.images[0].path,attempts:0,responded:false,failed:false,start:event.control_step,end:event.control_step,executed:0,execution:null,stopReason:"",toolName:"",callIds:[]};
+ rounds.push(round);$("calls").textContent=rounds.length;return round;
+}
+function sharedPrompt(event,round){
+ const signature=JSON.stringify([event.context,event.tools]);if(signature===promptSignature)return;
+ const details=el("details");details.append(el("summary",promptSignature?"本轮固定提示词更新":"发送给模型的固定提示词与工具说明"));
+ for(const item of event.context){
+  const section=el("div",undefined,"prompt-section");section.append(el("h4",item.role==="system"?"System · 控制规则与机器人说明":item.role==="developer"?"Developer":"User · 任务提示词"),el("div",item.text,"prompt-text"));details.append(section);
+ }
+ for(const tool of event.tools){
+  const section=el("div",undefined,"prompt-section");section.append(el("h4","工具说明 · "+tool.name),el("div",tool.description,"prompt-text"));details.append(section);
+ }
+ if(promptSignature)round.context.append(details);else{$("prompt").hidden=false;$("prompt").append(details)}
+ promptSignature=signature;
+}
+function thought(parent,title,text){
+ const box=el("div",undefined,"thought");
+ box.append(el("h4",title),el("p",text,"prose"));parent.append(box);
+}
+function response(event){
+ const round=requestRounds.get(event.request_id);round.responded=true;
+ updateRound(round,"模型已返回");
+ const titles={reasoning_text:"模型推理正文",reasoning_summary:"模型推理摘要",message:"模型回复"};
+ const callCount=event.output.filter(block=>block.kind==="tool_call").length;
+ if(!event.output.some(block=>block.kind.startsWith("reasoning_"))){
+  round.context.append(el("p","服务未返回推理记录","note"));
+ }
+ for(const block of event.output){
+  if(block.kind==="tool_call")toolCall(round,block,callCount);
+  else if(block.kind==="reasoning_unavailable"){
+   round.context.append(el("p",block.encrypted?"服务仅返回加密推理":"服务未返回可读推理","note"));
+  }else thought(round.context,titles[block.kind],block.text);
+ }
+ const status={incomplete:"模型响应未完成",failed:"模型响应失败",cancelled:"模型响应已取消"}[event.status];
+ if(status){
+  const reason={max_output_tokens:"达到输出长度上限",content_filter:"内容过滤"}[event.reason]||event.reason;
+  round.context.append(el("p",status+(reason?" · "+reason:""),"retry prose"));
+  updateRound(round,status,true);
+ }
+}
+function targetValues(parent,values){
+ const grid=el("div",undefined,"targets");
+ const dimensions={x:["X","m"],y:["Y","m"],z:["Z","m"],pitch_deg:["俯仰","°"],roll_deg:["横滚","°"],yaw_deg:["偏航","°"],gripper:["夹爪",""]};
+ for(const [name,value] of Object.entries(values)){
+  const match=name.match(/^(left|right)_(.+)$/);
+  const dimension=match&&Object.hasOwn(dimensions,match[2])&&dimensions[match[2]];
+  const label=dimension?armNames[match[1]]+" · "+dimension[0]:name;
+  let rendered="无效数值";
+  if(Number.isFinite(value)){
+   rendered=match?.[2]==="gripper"?(value===1?"全开":value===0?"闭合":(value*100).toFixed(0)+"% 开合"):Number(value.toFixed(4))+(dimension?" "+dimension[1]:"");
+  }
+  const item=el("div",undefined,"target");item.append(el("span",label),el("b",rendered));grid.append(item);
+ }
+ if(grid.childElementCount)parent.append(grid);
+}
+function toolCall(round,call,callCount){
+ const ordinal=round.callIds.push(call.call_id);
+ round.toolName=call.name;
+ const block=el("div",undefined,"block"),title=el("div",undefined,"tool-name");
+ const labels={move_eef:"移动末端 / 控制夹爪",answer:"提交最终答案",done:"声明任务完成",give_up:"主动放弃任务"};
+ if(callCount>1)title.append(el("span","调用 "+ordinal));
+ title.append(el("code",call.name),el("span",Object.hasOwn(labels,call.name)?labels[call.name]:"工具调用"));block.append(title);
+ round.context.append(block);
+ let args;
+ try{args=JSON.parse(call.arguments||"{}")}catch{args=null}
+ if(!args||typeof args!=="object"||Array.isArray(args)){
+  block.append(el("p","工具参数无法解析为对象","note"));
+  updateRound(round,"工具调用无效",true);return;
+ }
+ for(const [key,label] of [["note","模型行动说明"],["reason","模型结束判断"],["hindsight","模型回顾"]]){
+  if(typeof args[key]==="string"&&args[key])thought(block,label,args[key]);
+ }
+ if(args.targets&&typeof args.targets==="object"&&!Array.isArray(args.targets))targetValues(block,args.targets);
+ if(args.answers)for(const [field,value] of Object.entries(args.answers))block.append(el("p",`${field}: ${value}`));
+ if(call.name==="answer")updateRound(round,"已提交答案 · 等待评估");
+ if(call.name==="done")updateRound(round,"声明完成 · 等待评估");
+ if(call.name==="give_up"){round.stopReason=args.reason||"";updateRound(round,"主动放弃",true)}
+}
+function feedback(event){
+ const round=requestRounds.get(event.request_id),block=el("div",undefined,"feedback");
+ block.append(el("h4","工具反馈"),el("p",event.message,"prose"));round.context.append(block);
+ if(event.status==="invalid")updateRound(round,"工具调用无效",true);
+ if(event.status==="rejected"&&round.toolName!=="give_up")updateRound(round,"动作未执行",true);
+}
+function pauseOtherVideos(video){
+ if(playingVideo&&playingVideo!==video)playingVideo.pause();
+ playingVideo=video;
+}
+function clipPosition(round,step){
+ const clip=round.execution;
+ clip.step=Math.max(round.start,Math.min(round.end,step));clip.slider.value=clip.step;
+ clip.time.textContent=((clip.step-round.start)*metadata.control_dt_s).toFixed(2)+" / "+(round.executed*metadata.control_dt_s).toFixed(2)+"s · Step "+clip.step;
+}
+function clipButton(round,label){
+ round.execution.play.textContent=label;
+ round.execution.play.setAttribute("aria-label",label+" · 第 "+round.number+" 轮动作");
+}
+function seekClip(round,step){
+ const clip=round.execution;clipPosition(round,step);
+ if(!clip.video.getAttribute("src"))clip.video.src=$("video").getAttribute("src");
+ if(clip.video.readyState>=1)clip.video.currentTime=(clip.step+0.5)*metadata.control_dt_s;
+}
+function playClip(round){
+ const clip=round.execution;
+ clip.message.hidden=true;
+ seekClip(round,clip.step>=round.end?round.start:clip.step);
+ clip.video.play().catch(error=>{if(error.name!=="AbortError"){clip.message.hidden=false;clip.message.textContent="播放失败："+error.message}});
+}
+function clipFrame(round,frame){
+ const clip=round.execution;clip.frameCallback=null;
+ clipPosition(round,Math.round(frame.mediaTime/metadata.control_dt_s));
+ if(clip.step>=round.end){clip.video.pause();seekClip(round,round.end)}
+ else if(!clip.video.paused)clip.frameCallback=clip.video.requestVideoFrameCallback((now,next)=>clipFrame(round,next));
+}
+function createClip(round,parent){
+ const section=el("section",undefined,"clip"),heading=el("h4"),player=el("div",undefined,"clip-player"),video=el("video"),controls=el("div",undefined,"clip-controls"),play=el("button","播放本段"),slider=el("input"),time=el("span",undefined,"clip-time"),speed=el("select"),message=el("p",undefined,"clip-message");
+ video.preload="none";video.poster=round.poster;video.playsInline=true;video.muted=true;video.hidden=true;video.setAttribute("aria-label","第 "+round.number+" 轮动作片段");
+ slider.type="range";slider.step="1";slider.min=round.start;slider.setAttribute("aria-label","第 "+round.number+" 轮回放进度");
+ speed.setAttribute("aria-label","第 "+round.number+" 轮播放速度");
+ for(const rate of [0.25,0.5,1,2]){const option=el("option",rate+"×");option.value=rate;option.selected=rate===1;speed.append(option)}
+ play.disabled=true;slider.disabled=true;speed.disabled=true;
+ controls.append(play,slider,time,speed);player.append(video,controls);section.append(heading,player,message);parent.append(section);
+ Object.assign(round.execution,{heading,video,play,slider,time,speed,message,step:round.start,frameCallback:null});
+ play.onclick=()=>video.paused?playClip(round):video.pause();
+ slider.oninput=()=>{video.pause();seekClip(round,Number(slider.value));clipButton(round,"播放本段")};
+ speed.onchange=()=>{video.playbackRate=Number(speed.value)};
+ video.onloadedmetadata=()=>seekClip(round,round.execution.step);
+ video.onplay=()=>{pauseOtherVideos(video);clipButton(round,"暂停");round.execution.frameCallback=video.requestVideoFrameCallback((now,frame)=>clipFrame(round,frame))};
+ video.onpause=()=>{
+  if(round.execution.frameCallback!==null)video.cancelVideoFrameCallback(round.execution.frameCallback);
+  round.execution.frameCallback=null;clipButton(round,round.execution.step>=round.end?"重播本段":"继续播放");
+ };
+ video.onended=()=>{clipPosition(round,round.end);clipButton(round,"重播本段")};
+}
+function updateClip(round){
+ const clip=round.execution,ready=!!$("video").getAttribute("src");
+ clip.heading.textContent=(round.toolName==="done"?"稳定窗口回放":"本轮动作回放")+(ready?"":" · 视频录制中")+" · "+(round.executed*metadata.control_dt_s).toFixed(2)+"s";
+ clip.video.hidden=!ready;clip.play.disabled=!ready;clip.slider.disabled=!ready;clip.speed.disabled=!ready;
+ clip.slider.max=round.end;clipPosition(round,clip.step);
+ clip.message.hidden=ready;
+ clip.message.textContent=ready?"":"视频生成后可在此播放；执行后画面可在下方查看。";
+}
+function execution(event){
+ const round=requestRounds.get(event.request_id)??current;
+ if(!round.execution){
+  const block=el("div",undefined,"execution"),line=el("div",undefined,"execution-line"),progress=el("p"),after=el("section",undefined,"execution-after"),images=el("div");
+  round.article.classList.add("has-execution");
+  line.append(progress,videoButton(round.start,"在完整视频中查看 ↑"));block.append(line);round.body.append(block);
+  round.execution={progress,images};
+  createClip(round,block);after.append(el("h4","执行后的画面"),images);block.append(after);
+ }
+ round.executed++;round.end=event.control_step;
+ round.execution.complete=event.execution_complete;
+ round.execution.progress.textContent=(round.toolName==="done"?"稳定验证 ":"实际执行 ")+round.executed+" 个控制步 · Step "+round.start+"–"+round.end;
+ round.execution.images.replaceChildren();gallery(round.execution.images,event.images);
+ updateClip(round);
+ updateRound(round,round.toolName==="done"?"稳定验证中":event.execution_complete===false?"执行中":"已执行");
+}
+function metric(parent,label,value){
+ const item=el("div",undefined,"metric");item.append(el("span",label),el("strong",value));parent.append(item);
+}
+function consumption(parent,event){
+ const usage=event.usage,cost=event.cost;if(!usage)return;
+ const values=el("div",undefined,"outcome"),count=value=>value.toLocaleString("zh-CN");
+ metric(values,event.wall_time_complete?"Episode 实际耗时":"已记录实际耗时",event.wall_time_s.toFixed(3)+" s");
+ metric(values,usage.complete?"总 Token":"已报告 Token",count(usage.total_tokens));
+ const amount=cost.estimated_amount===null?(cost.currency?"无法计算":"未配置定价"):new Intl.NumberFormat("zh-CN",{style:"currency",currency:cost.currency,maximumFractionDigits:8}).format(cost.estimated_amount);
+ metric(values,cost.complete?"费用估算":"已计价请求的费用估算",amount);parent.append(values);
+ parent.append(el("p","输入 "+count(usage.input_tokens)+"（已报告缓存读取 "+count(usage.cached_input_tokens)+"、缓存写入 "+count(usage.cache_write_tokens)+"）；输出 "+count(usage.output_tokens)+"（已报告 reasoning "+count(usage.reasoning_tokens)+"）。","note"));
+ if(!usage.complete)parent.append(el("p","存在未完成的模型调用或响应未提供有效 usage，用量与费用统计不完整。","note"));
+ const reasons={input_token_details_missing:"服务未提供完整输入 token 分类",input_token_details_invalid:"服务报告的输入 token 分类数量不一致",service_tier_mismatch:"返回的 service_tier 与定价配置不同",cache_write_details_missing:"服务未提供缓存写入时长分类",cache_write_pricing_missing:"未配置服务报告的缓存写入时长单价"};
+ for(const reason of cost.unpriced_reasons)parent.append(el("p",reasons[reason],"note"));
+}
+function finish(event){
+ finished=true;const success=event.success===true,status=event.status;
+ $("status").textContent=status==="interrupted"?"已中断":status==="error"?"运行错误":success?"任务成功":"任务未通过";$("status").className="badge"+(success?"":" error");
+ const result=$("result");result.hidden=false;result.classList.toggle("error",!success);
+ result.append(el("h3",$("status").textContent));
+ consumption(result,event);
+ if(event.wall_time_s!==null)$("elapsed").textContent=event.wall_time_s.toFixed(1)+"s";
+ const evaluation=event.evaluation;
+ if(evaluation){
+  const values=evaluation.metrics,outcome=$("outcome");outcome.hidden=false;outcome.replaceChildren();
+  if("target_displacement_m" in values){
+   metric(outcome,"目标位移",(values.target_displacement_m*1000).toFixed(2)+" mm");
+   metric(outcome,"实际位移",(values.displacement_m*1000).toFixed(2)+" mm");
+   metric(outcome,"位移误差",(values.position_error_m*1000).toFixed(2)+" mm");
+  }else{
+   for(const [name,value] of Object.entries(values))metric(outcome,name,typeof value==="number"?Number(value.toFixed(4)):String(value));
+  }
+  if(evaluation.failure_reason)result.append(el("p",evaluation.failure_reason,"prose"));
+  result.append(el("h3","硬性指标"));
+  const constraints=evaluation.hard_constraints;
+  if(constraints===undefined)result.append(el("p","此记录未提供硬性指标"));
+  else if(Object.keys(constraints).length===0)result.append(el("p","无适用的硬性指标"));
+  else for(const [objectName,indicators] of Object.entries(constraints)){
+   result.append(el("h4",objectName));
+   const labels={upright:"保持直立",inside_region:"区域内部",inside_toolbox:"目标在箱子内",exactly_one_object:"区域内只有一个物体",single_tower:"单塔由桌面支撑",above_platform:"在平台上方",initial_orientation:"保持原本朝向",default_orientation:"保持默认姿态"};
+   for(const [name,passed] of Object.entries(indicators))metric(result,labels[name]??name,passed?"达标":"未达标");
+  }
+ }
+ const termination=event.termination?.reason;
+ if(termination==="goal_reached")result.append(el("p","任务评估器确认达标，结束执行。"));
+ else if(termination==="done"||termination==="controller_finished"){
+  result.append(el("p",event.verification_steps>0?"Agent 调用 done 结束控制，隐藏评估器已完成 "+event.verification_steps+" 个控制步的稳定验证。":"Agent 主动结束控制。"));
+  if(event.verification_steps>0&&current?.toolName==="done")updateRound(current,"验证完成");
+ }
+ result.append(videoButton(event.control_step,"查看最终视频位置 ↑"));
+ if(current&&!current.responded&&!current.failed)updateRound(current,"未完成",true);
+ if(current?.execution?.complete===false)updateRound(current,current.toolName==="done"?"稳定验证提前结束":"动作提前结束",!success);
+}
+function ingest(encoded){
+ const event=JSON.parse(encoded);if(seen.has(event.seq))return;seen.add(event.seq);
+ $("elapsed").textContent=event.time_s.toFixed(1)+"s";
+ switch(event.kind){
+  case "episode_start":
+   metadata=event;$("episode").textContent=event.episode_id;$("subtitle").textContent=new Date(event.started_at).toLocaleString();$("instruction").textContent=event.instruction;$("evaluation-mode").textContent=event.evaluation_mode;$("robot").textContent=event.robot_name;$("model").textContent=event.model;$("seed").textContent=event.seed;break;
+  case "observation":$("poster").src=event.images[0].path;break;
+  case "http_request":
+   if(!current||current.responded)current=beginRound(event);
+   sharedPrompt(event,current);
+   current.attempts++;requestRounds.set(event.request_id,current);
+   if(current.attempts>1)updateRound(current,"重试中 · 第 "+current.attempts+" 次请求");
+   break;
+  case "http_response":response(event);break;
+  case "http_failure":
+  case "http_cancelled":{
+   const round=requestRounds.get(event.request_id),label=event.kind==="http_cancelled"?"请求取消":"请求失败";
+   round.context.append(el("p","第 "+round.attempts+" 次"+label+" · "+event.message,"retry prose"));
+   updateRound(round,label,true);break;
+  }
+  case "tool_merge":{
+   const round=requestRounds.get(event.request_id),calls=event.call_ids.map(id=>round.callIds.indexOf(id)+1);
+   round.context.append(el("p","控制器将调用 "+calls.join("、")+" 合并为一次 move_eef","note"));break;
+  }
+  case "tool_result":feedback(event);break;
+  case "planning_result":{
+   const round=requestRounds.get(event.request_id),failed=event.status!=="Success",line=el("p",(armNames[event.arm]||event.arm)+" · "+(failed?"规划未找到可用轨迹":"规划成功"),"plan"+(failed?" error":""));
+   round.context.append(line);if(failed)updateRound(round,"规划未成功",true);break;
+  }
+  case "step":$("steps").textContent=event.control_step;execution(event);break;
+  case "policy_stop":
+   if(current&&event.reason!==current.stopReason){const block=el("div",undefined,"feedback");block.append(el("h4","结束原因"),el("p",event.reason,"prose"));current.context.append(block)}
+   break;
+  case "policy_error":
+   if(current){thought(current.context,"运行错误",event.message);updateRound(current,"运行错误",true)}
+   break;
+  case "video_ready":
+   $("recording").hidden=true;$("video").hidden=false;$("video").src=event.path;$("video-download").href=event.path;$("video-download").hidden=false;
+   $("video-note").textContent="全程 "+event.duration_s.toFixed(2)+"s · 俯视与双腕画面";
+   $("video-position").hidden=false;for(const button of document.querySelectorAll("[data-step]"))button.disabled=false;
+   for(const round of rounds)if(round.execution)updateClip(round);break;
+  case "video_error":$("video-note").textContent="视频导出失败 · "+event.message;break;
+  case "episode_end":finish(event);break;
+ }
+}
+$("video").ontimeupdate=()=>{
+ const step=Math.floor($("video").currentTime/metadata.control_dt_s);
+ const round=rounds.findLast(item=>item.executed&&step>=item.start&&step<=item.end);
+ if(active!==round){active?.article.classList.remove("is-playing");active=round;active?.article.classList.add("is-playing")}
+ $("video-position").textContent=round?"定位到第 "+round.number+" 轮 · Step "+step+" ↓":"定位到当前轮次 ↓";
+};
+$("video").onplay=()=>pauseOtherVideos($("video"));
+document.addEventListener("visibilitychange",()=>{if(document.hidden)playingVideo?.pause()});
+$("video-position").onclick=()=>active?.article.scrollIntoView({behavior:"smooth",block:"start"});
+$("next-error").onclick=()=>{
+ const failed=rounds.filter(round=>round.failed),next=failed.find(round=>round.article.getBoundingClientRect().top>80)||failed[0];
+ (next?.article||$("result")).scrollIntoView({behavior:"smooth",block:"start"});
+};
+$("close-image").onclick=()=>$("image-dialog").close();
+async function poll(){
+ if(polling||finished||location.protocol==="file:")return;polling=true;
+ try{
+  const response=await fetch("timeline.jsonl",{headers:{Range:"bytes="+byteOffset+"-"},cache:"no-store"});
+  if(response.status===416)return;if(!response.ok)throw Error(response.status);
+  const bytes=new Uint8Array(await response.arrayBuffer());
+  if(response.status===200){byteOffset=bytes.length;partial="";decoder=new TextDecoder()}else byteOffset+=bytes.length;
+  const lines=(partial+decoder.decode(bytes,{stream:true})).split("\n");partial=lines.pop();for(const line of lines)if(line)ingest(line);
+ }catch(error){$("subtitle").textContent="实时更新："+error.message}finally{polling=false}
+}
+setInterval(poll,2000);
+</script>

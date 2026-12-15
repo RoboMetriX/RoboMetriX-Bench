@@ -1,0 +1,71 @@
+site_name: RoboMetricX
+site_description: 任务设置、模型输入、碰撞与评分
+strict: true
+theme:
+  name: material
+  language: zh
+  font: false
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.top
+    - search.highlight
+    - search.suggest
+    - content.tabs.link
+    - content.code.copy
+  palette:
+    - scheme: default
+      primary: white
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: 深色
+    - scheme: slate
+      primary: black
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: 浅色
+plugins:
+  - search:
+      lang: en
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+extra_css:
+  - stylesheets/review.css
+extra:
+  generator: false
+nav:
+  - 首页: index.md
+  - 任务:
+      - 任务总览: tasks/index.md
+      - 双物体表面间隙放置: tasks/surface_gap_placement/index.md
+      - 圆弧滑轨滑动: tasks/arc_slide_block/index.md
+      - 体积辨别: tasks/volume_select/index.md
+      - 面积辨别: tasks/area_select/index.md
+      - 物体推动: tasks/push_object/index.md
+      - 木板定长悬挑: tasks/metric_overhang_push/index.md
+      - 滑动滑块: tasks/slide_block/index.md
+      - 定距拉抽屉: tasks/pull_drawer/index.md
+      - 笔记本定角开盖: tasks/open_laptop/index.md
+      - 指针定角旋转: tasks/rotate_pointer/index.md
+      - 螺丝刀长度辨别: tasks/length_select/index.md
+      - 奶茶杯高度选择: tasks/metric_select/index.md
+      - Polar Placement: tasks/position_placement/index.md
+      - 双锚点放置: tasks/two_anchor_placement/index.md
+      - 等间距放置: tasks/equal_spacing/index.md
+      - 表面净间隙放置: tasks/metric_gap_placement/index.md
+      - 矩形排列: tasks/rectangle_formation/index.md
+      - 圆周放置: tasks/circular_placement/index.md
+      - 双杆夹角摆放: tasks/rod_angle/index.md
+      - 目标高度搭建: tasks/stack_to_height/index.md
+  - 开始使用: getting-started.md
+  - Direct EEF Agent: policy-evaluation/direct-eef.md

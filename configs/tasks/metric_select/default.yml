@@ -1,0 +1,51 @@
+name: cup_height
+task: metric_select
+max_steps: 1800
+eef_collision_notes: The fixed red platform is included in planning collisions. Cups, including held cups, are excluded.
+evaluation:
+  mode: original
+instructions:
+  original: >-
+    Choose the cup whose total height from its bottom to the highest point of its straw is {target_size_cm} cm. Place it on the red platform with its whole top-view outline inside the platform boundary and release it. No other cup may overlap the platform, and every cup must stay upright.
+    After completing the task, return both arms to their initial poses, then call done.
+  visual_assisted: >-
+    Choose the cup whose total height from its bottom to the highest point of its straw is {target_size_cm} cm. Place it on the red platform with its whole top-view outline inside the platform boundary and release it. No other cup may overlap the platform, and every cup must stay upright.
+    Upright rulers stand beside the cups.
+    After completing the task, return both arms to their initial poses, then call done.
+  qa: >-
+    Report the total height of each of the {cup_count} cups, from its bottom to the highest point of its straw.
+    Number the cups 1 to {cup_count} by increasing initial centre X, breaking ties by increasing Y; keep this numbering if cups move.
+    Each absolute error must not exceed {qa_tolerance_cm} cm. Submit all heights using answer.
+object_set: ../object_sets/metric_select_cups.yml
+size_axis_object: z
+candidate_orientation_env_xyzw: [0.0, 0.0, 0.0, 1.0]
+fixture_name: red_region
+fixture_position_env_xy_m: [0.0, 0.0]
+candidate_placement_area:
+  x_range_m: [-0.38, 0.38]
+  y_range_m: [-0.12, 0.24]
+layout:
+  minimum_object_gap_m: 0.065
+destination:
+  type: surface
+success_stability_steps: 10
+qa:
+  numeric_epsilon_m: 0.000001
+  height_tolerance_m: 0.001
+ruler:
+  gap_m: 0.012
+  height_m: 0.20
+  width_m: 0.05
+  thickness_m: 0.002
+  tick_interval_cm: 1
+  label_interval_cm: 5
+  minor_tick_length_m: 0.008
+  major_tick_length_m: 0.016
+  stroke_width_m: 0.0015
+  mark_depth_m: 0.001
+  label_width_m: 0.006
+  label_height_m: 0.016
+  label_spacing_m: 0.009
+  label_margin_m: 0.009
+  background_color: [1.0, 0.92, 0.60]
+  mark_color: [0.04, 0.04, 0.04]

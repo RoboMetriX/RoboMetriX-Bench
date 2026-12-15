@@ -1,0 +1,43 @@
+name: metric_overhang_push
+task: metric_overhang_push
+max_steps: 1200
+eef_collision_notes: >-
+  The fixed gray platform collision mesh is included in collision checking.
+  The orange board is excluded, including while held.
+evaluation:
+  mode: original
+instructions:
+  original: >-
+    Push the orange board along environment {direction} until its front extends {target_cm} cm
+    beyond the gray platform edge.
+    Overhang error must not exceed {tolerance_cm} cm.
+    Slide without lifting, keeping it aligned within {angle_tolerance_deg} degrees of the pushing direction,
+    and supported by the platform.
+    Keep the board flat and its centre above the platform.
+    After completing the task, return both arms to their initial poses, then call done.
+  visual_assisted: >-
+    Push the orange board along environment {direction} until its front extends {target_cm} cm
+    beyond the gray platform edge.
+    A numbered ruler runs along the pushing direction.
+    Overhang error must not exceed {tolerance_cm} cm.
+    Slide without lifting, keeping it aligned within {angle_tolerance_deg} degrees of the pushing direction,
+    and supported by the platform.
+    Keep the board flat and its centre above the platform.
+    After completing the task, return both arms to their initial poses, then call done.
+  qa: >-
+    Estimate the board's initial signed overhang along environment {direction}:
+    beyond the platform edge is positive, inside is negative.
+    Submit initial_overhang_cm using answer; absolute error must not exceed {qa_tolerance_cm}
+    cm.
+
+object_set: ../object_sets/overhang_board_platform.yml
+layout: {}
+directions: [+X, -X, +Y, -Y]
+target_range_cm: [3, 10]
+initial_overhang_range_cm: [-24, -4]
+platform_x_range_env_m: [-0.05, 0.05]
+platform_y_range_env_m: [0.04, 0.08]
+length_tolerance_m: 0.001
+qa_tolerance_m: 0.001
+angle_tolerance_deg: 3.0
+success_stability_steps: 10

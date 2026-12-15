@@ -1,0 +1,7 @@
+name: apple
+physics:
+  restitution: 0.0
+objects:
+  - name: push_apple
+    usd_path: Assets/Object/Rigid/apple/050mm/Aligned.usd
+    metadata_path: Assets/Object/Rigid/apple/050mm/metadata.json

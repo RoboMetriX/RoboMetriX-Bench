@@ -1,0 +1,1 @@
+"""Two-block surface-gap placement around a fixed reference block."""

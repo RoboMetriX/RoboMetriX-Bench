@@ -1,0 +1,14 @@
+name: rectangle_bottles
+physics:
+  restitution: 0.0
+objects:
+  - &bottle
+    name: bottle_1
+    usd_path: Assets/Object/Rigid/bottle/bottle.usd
+    metadata_path: Assets/Object/Rigid/bottle/bottle.json
+  - <<: *bottle
+    name: bottle_2
+  - <<: *bottle
+    name: bottle_3
+  - <<: *bottle
+    name: bottle_4

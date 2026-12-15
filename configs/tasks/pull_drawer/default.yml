@@ -1,0 +1,51 @@
+name: robocasa_pull_drawer
+task: pull_drawer
+max_steps: 1800
+eef_collision_notes: >-
+  The cabinet, drawer front and handle are excluded, including while the handle is grasped.
+evaluation:
+  mode: original
+instructions:
+  original: >-
+    Grasp the horizontal metal handle and pull the drawer open by {target_displacement_cm} cm
+    from its closed position. Allowed error: ±{tolerance_cm} cm.
+    Release the handle and preserve the drawer opening.
+    After completing the task, return both arms to their initial poses, then call done.
+  visual_assisted: >-
+    Grasp the horizontal metal handle and pull the drawer open by {target_displacement_cm} cm
+    from its closed position. Allowed error: ±{tolerance_cm} cm.
+    A numbered ruler is provided along the outward sliding direction.
+    Release the handle and preserve the drawer opening.
+    After completing the task, return both arms to their initial poses, then call done.
+  qa: >-
+    Estimate the drawer's outward pulling unit direction vector in the environment frame. Submit its X/Y/Z components using answer. Direction error must not exceed {qa_direction_tolerance_deg} degrees.
+object_set: ../object_sets/robocasa_drawer.yml
+layout:
+  spawn_clearance_m: 0.0
+cabinet_center_x_range_env_m: [-0.30, 0.30]
+cabinet_center_y_range_env_m: [0.24, 0.29]
+cabinet_yaw_range_env_deg: [-10.0, 10.0]
+target_displacement_range_m: [0.05, 0.25]
+position_tolerance_m: 0.001
+position_upper_m: 0.01
+handle_prim_path: /root/drawer/drawer_door_handle_handle_collision
+qa:
+  direction_tolerance_deg: 0.5
+ruler:
+  offset_y_m: 0.055
+  width_m: 0.075
+  thickness_m: 0.0006
+  z_offset_m: 0.0015
+  mark_offset_m: 0.0002
+  tick_interval_cm: 1
+  label_interval_cm: 5
+  minor_tick_length_m: 0.010
+  major_tick_length_m: 0.018
+  stroke_width_m: 0.002
+  label_width_m: 0.012
+  label_height_m: 0.028
+  label_spacing_m: 0.016
+  padding_m: 0.004
+  background_color: [0.96, 0.94, 0.85]
+  mark_color: [0.03, 0.03, 0.03]
+success_stability_steps: 10

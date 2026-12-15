@@ -1,0 +1,23 @@
+name: screwdrivers_toolbox
+physics:
+  restitution: 0.01
+objects:
+  - name: screwdriver_s090
+    usd_path: Assets/Object/Rigid/screwdrivers/screwdriver_s090/Aligned.usd
+    metadata_path: Assets/Object/Rigid/screwdrivers/screwdriver_s090/metadata.json
+  - name: screwdriver_s095
+    usd_path: Assets/Object/Rigid/screwdrivers/screwdriver_s095/Aligned.usd
+    metadata_path: Assets/Object/Rigid/screwdrivers/screwdriver_s095/metadata.json
+  - name: screwdriver_s100
+    usd_path: Assets/Object/Rigid/screwdrivers/screwdriver_s100/Aligned.usd
+    metadata_path: Assets/Object/Rigid/screwdrivers/screwdriver_s100/metadata.json
+  - name: screwdriver_s105
+    usd_path: Assets/Object/Rigid/screwdrivers/screwdriver_s105/Aligned.usd
+    metadata_path: Assets/Object/Rigid/screwdrivers/screwdriver_s105/metadata.json
+  - name: screwdriver_s110
+    usd_path: Assets/Object/Rigid/screwdrivers/screwdriver_s110/Aligned.usd
+    metadata_path: Assets/Object/Rigid/screwdrivers/screwdriver_s110/metadata.json
+  - name: toolbox
+    usd_path: Assets/Object/Rigid/toolbox_open/Aligned.usd
+    metadata_path: Assets/Object/Rigid/toolbox_open/metadata.json
+    kinematic: true

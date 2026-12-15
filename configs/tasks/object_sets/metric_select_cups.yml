@@ -1,0 +1,29 @@
+name: cups_height_5_graspable
+physics:
+  restitution: 0.0
+objects:
+  - name: cup_a
+    usd_path: Assets/Object/Rigid/bubble_tea_cup/500g/grasp_collision.usda
+    metadata_path: Assets/Object/Rigid/bubble_tea_cup/500g/metadata.json
+    scale: [0.65, 0.65, 1.05]
+  - &short_cup
+    name: cup_b
+    usd_path: Assets/Object/Rigid/bubble_tea_cup/300g/grasp_collision.usda
+    metadata_path: Assets/Object/Rigid/bubble_tea_cup/300g/metadata.json
+    scale: [0.65, 0.65, 0.96]
+  - <<: *short_cup
+    name: cup_c
+    scale: [0.65, 0.65, 1.06]
+  - &tall_cup
+    name: cup_d
+    usd_path: Assets/Object/Rigid/bubble_tea_cup/800g/grasp_collision.usda
+    metadata_path: Assets/Object/Rigid/bubble_tea_cup/800g/metadata.json
+    scale: [0.65, 0.65, 1.02]
+  - <<: *tall_cup
+    name: cup_e
+    scale: [0.65, 0.65, 0.94]
+  - name: red_region
+    usd_path: Assets/Object/Rigid/cube/red/Aligned.usda
+    metadata_path: Assets/Object/Rigid/cube/red/metadata.json
+    scale: [3.6, 3.6, 0.1]
+    kinematic: true

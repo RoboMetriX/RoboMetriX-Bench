@@ -1,0 +1,8 @@
+name: two_anchor_perfume
+physics:
+  restitution: 0.0
+objects:
+  - name: perfume
+    usd_path: Assets/Object/Rigid/perfume/000/Aligned.usd
+    metadata_path: Assets/Object/Rigid/perfume/000/metadata.json
+    scale: [1.0, 2.0, 1.0]

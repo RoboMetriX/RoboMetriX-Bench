@@ -1,0 +1,40 @@
+name: coca
+task: position_placement
+max_steps: 2400
+eef_collision_notes: >-
+  The bottle is excluded, including while held.
+evaluation:
+  mode: original
+instructions:
+  original: >-
+    Place the cola bottle on the table with its center projected onto the tabletop {distance_cm} cm
+    from the red point at {angle_deg} degrees. The white arrow is +X (0 degrees);
+    angles increase toward +Y, counterclockwise from above.
+    Radial error must not exceed {position_tolerance_cm} cm and angular error
+    {angle_tolerance_deg} degrees. Release the bottle upright on the table.
+    After completing the task, return both arms to their initial poses, then call done.
+  visual_assisted: >-
+    Place the cola bottle on the table with its center projected onto the tabletop {distance_cm} cm
+    from the red point at {angle_deg} degrees. The white arrow is +X (0 degrees);
+    angles increase toward +Y, counterclockwise from above.
+    Radial error must not exceed {position_tolerance_cm} cm and angular error
+    {angle_tolerance_deg} degrees. Release the bottle upright on the table.
+    A numbered polar scale is provided on the table.
+    After completing the task, return both arms to their initial poses, then call done.
+  qa: >-
+    Report the initial red-point center in environment XY using origin_x_env_cm
+    and origin_y_env_cm with answer.
+    Total XY error must not exceed {qa_position_tolerance_cm} cm.
+object_set: ../object_sets/position_placement_coca.yml
+layout:
+  minimum_object_gap_m: 0.02
+reference_x_range_env_m: [-0.20, 0.20]
+reference_y_range_env_m: [-0.05, 0.05]
+source_x_range_env_m: [-0.40, 0.40]
+source_y_range_env_m: [-0.20, 0.10]
+distance_values_m: [0.10, 0.15, 0.20, 0.25]
+angle_values_deg: [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
+position_tolerance_m: 0.001
+angle_tolerance_deg: 0.5
+qa_position_tolerance_m: 0.001
+success_stability_steps: 10

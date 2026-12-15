@@ -1,0 +1,6 @@
+Adapted from XPolicyLab at commit ad0f5344524d308c7a96c19be4d5d47fa3e14066.
+Source: https://github.com/XPolicyLab/XPolicyLab/tree/ad0f5344524d308c7a96c19be4d5d47fa3e14066/policy/GPT_6_Astra_Direct_EEF
+Additional source: https://github.com/XPolicyLab/XPolicyLab/blob/ad0f5344524d308c7a96c19be4d5d47fa3e14066/utils/openai_responses.py
+Licensed under the Apache License, Version 2.0; see LICENSE.
+Derived components: policy and conversation loop, Cartesian conventions, observation/action types, Responses conversion and reasoning replay, image encoding/history, HTTP worker and provider error handling.
+RoboMetricX modifications: configurable robot geometry and joint dimensions, motion execution, typed configuration, project-local Responses client and worker, trajectory recording, and reduced data contracts.

@@ -1,0 +1,10 @@
+name: robocasa_drawer
+objects:
+  - name: drawer
+    usd_path: Assets/Object/Articulation/robocasa_drawer/360mm/Aligned.usda
+    metadata_path: Assets/Object/Articulation/robocasa_drawer/360mm/metadata.json
+    joint_friction:
+      slide:
+        static_friction: 1.0
+        dynamic_friction: 0.8
+        viscous_friction: 2.0

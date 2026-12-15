@@ -1,0 +1,81 @@
+name: piper
+usd_path: Assets/Robots/piper/Piper.usd
+urdf_path: Assets/Robots/piper/piper_description/urdf/piper.urdf
+curobo_config_path: curobo/piper.yml
+ik_seed_count: 256
+fixed_base: true
+disable_gravity: false
+self_collisions: false
+
+robot_mounts:
+  left:
+    position_xy_m: [-0.3, -0.45]
+    orientation_xyzw: [0.0, 0.0, 0.70710678, 0.70710678]
+  right:
+    position_xy_m: [0.3, -0.45]
+    orientation_xyzw: [0.0, 0.0, 0.70710678, 0.70710678]
+
+task_object_placement_area:
+  x_range_m: [-0.55, 0.55]
+  y_range_m: [-0.20, 0.18]
+
+initial_joint_positions:
+  joint1: 0.0
+  joint2: 0.0
+  joint3: 0.0
+  joint4: 0.0
+  joint5: 0.0
+  joint6: 0.0
+  gripper_joint: 0.05
+  joint8: 0.05
+
+kinematics:
+  grasp_orientation_tcp_xyzw: [0.0, 0.0, 0.0, 1.0]
+  base_body: base_link
+  arm_joint_names: [joint1, joint2, joint3, joint4, joint5, joint6]
+  ee_body: link6
+  tcp:
+    # The authored gripper_center is at the distal finger plane. This offset
+    # moves the benchmark TCP to the physical centre of the fingers.
+    parent_frame: gripper_center
+    position_m: [-0.03, 0.0, 0.0]
+    orientation_xyzw: [0.0, 0.0, 0.0, 1.0]
+
+actuators:
+  arm:
+    joint_names: [joint1, joint2, joint3, joint4, joint5, joint6]
+    # null preserves the drive gains authored in the USD.
+    stiffness: null
+    damping: null
+    effort_limit_sim: null
+    velocity_limit_sim: null
+  gripper:
+    joint_names: [gripper_joint, joint8]
+    stiffness: null
+    damping: null
+    effort_limit_sim: null
+    velocity_limit_sim: null
+
+gripper:
+  joint_names: [gripper_joint, joint8]
+  command_joint_names: [gripper_joint]
+  finger_body_names: [link7, link8]
+  min_aperture_m: 0.0
+  max_aperture_m: 0.1
+  aperture_joint_multipliers:
+    gripper_joint: 1.0
+    joint8: 1.0
+  closed_positions:
+    gripper_joint: 0.0
+  open_positions:
+    gripper_joint: 0.05
+
+camera:
+  profile_path: ../cameras/d435.yml
+  # Piper.usd authors this helper at the physical wrist-camera mount on link6.
+  parent_prim_path: link6/camera
+  sensor_prim_name: D435Sensor
+  position_m: [0.0, 0.0, 0.0]
+  # Pitch 5 degrees toward the fingers about camera-link -X.
+  orientation_xyzw: [0.9990482215818578, 0.0, 0.0, 0.04361938736533623]
+  convention: opengl

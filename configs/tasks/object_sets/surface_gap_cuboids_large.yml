@@ -1,0 +1,12 @@
+name: surface_gap_cuboids_large
+physics:
+  restitution: 0.0
+objects:
+  - name: cuboid_a
+    usd_path: Assets/Object/Rigid/cube/red/Aligned.usda
+    metadata_path: Assets/Object/Rigid/cube/red/metadata.json
+    scale: [1.2, 0.7, 0.8]
+  - name: cuboid_b
+    usd_path: Assets/Object/Rigid/cube/red/Aligned.usda
+    metadata_path: Assets/Object/Rigid/cube/red/metadata.json
+    scale: [2.0, 1.0, 0.7]

@@ -1,0 +1,7 @@
+name: push_block
+physics:
+  restitution: 0.0
+objects:
+  - name: push_block
+    usd_path: Assets/Object/Rigid/cube/red/Aligned.usda
+    metadata_path: Assets/Object/Rigid/cube/red/metadata.json

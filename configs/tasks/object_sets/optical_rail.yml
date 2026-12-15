@@ -1,0 +1,10 @@
+name: optical_rail
+objects:
+  - name: optical_rail
+    usd_path: Assets/Object/Articulation/optical_rail_metric_placement/450mm/Aligned.usd
+    metadata_path: Assets/Object/Articulation/optical_rail_metric_placement/450mm/metadata.json
+    joint_friction:
+      slide:
+        static_friction: 0.04
+        dynamic_friction: 0.04
+        viscous_friction: 0.0

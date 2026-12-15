@@ -1,0 +1,24 @@
+name: cuboids_volume_5
+physics:
+  restitution: 0.0
+objects:
+  - name: cuboid_180cm3
+    usd_path: Assets/Object/Rigid/cube/red/Aligned.usda
+    metadata_path: Assets/Object/Rigid/cube/red/metadata.json
+    scale: [0.8, 1.5, 1.2]
+  - name: cuboid_190cm3
+    usd_path: Assets/Object/Rigid/cube/red/Aligned.usda
+    metadata_path: Assets/Object/Rigid/cube/red/metadata.json
+    scale: [1.0, 1.0, 1.52]
+  - name: cuboid_200cm3
+    usd_path: Assets/Object/Rigid/cube/red/Aligned.usda
+    metadata_path: Assets/Object/Rigid/cube/red/metadata.json
+    scale: [0.8, 1.25, 1.6]
+  - name: cuboid_210cm3
+    usd_path: Assets/Object/Rigid/cube/red/Aligned.usda
+    metadata_path: Assets/Object/Rigid/cube/red/metadata.json
+    scale: [1.0, 1.4, 1.2]
+  - name: cuboid_220cm3
+    usd_path: Assets/Object/Rigid/cube/red/Aligned.usda
+    metadata_path: Assets/Object/Rigid/cube/red/metadata.json
+    scale: [1.1, 1.0, 1.6]

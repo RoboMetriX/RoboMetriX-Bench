@@ -1,0 +1,1 @@
+"""Three-object circular placement."""

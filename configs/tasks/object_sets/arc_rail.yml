@@ -1,0 +1,10 @@
+name: arc_rail
+objects:
+  - name: arc_rail
+    usd_path: Assets/Object/Articulation/arc_rail/r200mm_120deg/Aligned.usd
+    metadata_path: Assets/Object/Articulation/arc_rail/r200mm_120deg/metadata.json
+    joint_friction:
+      slide:
+        static_friction: 0.008
+        dynamic_friction: 0.008
+        viscous_friction: 0.0

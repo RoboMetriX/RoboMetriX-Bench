@@ -1,0 +1,36 @@
+name: push_block
+task: push_object
+max_steps: 1200
+eef_collision_notes: >-
+  The block is excluded from collision checking, including while held.
+evaluation:
+  mode: original
+
+instructions:
+  original: >-
+    Push the block {distance_cm} cm along environment {direction}, measured by its geometric
+    center projected onto the tabletop.
+    Final position error must not exceed {position_tolerance_cm} cm.
+    Slide it along the tabletop without lifting or carrying it.
+    After completing the task, return both arms to their initial poses, then call done.
+  visual_assisted: >-
+    Push the block {distance_cm} cm along environment {direction}, measured by its geometric
+    center projected onto the tabletop.
+    Final position error must not exceed {position_tolerance_cm} cm.
+    A numbered ruler runs along the push direction.
+    Slide it along the tabletop without lifting or carrying it.
+    After completing the task, return both arms to their initial poses, then call done.
+  qa: >-
+    Estimate the initial projected center of the block in environment X and Y.
+    Submit center_x_env_cm and center_y_env_cm using answer; planar error must not exceed
+    {qa_position_tolerance_cm} cm.
+
+object_set: ../object_sets/push_block.yml
+layout: {}
+directions: [+X, -X, +Y, -Y]
+distance_range_cm: [5, 20]
+initial_x_range_env_m: [-0.20, 0.20]
+initial_y_range_env_m: [-0.10, 0.10]
+rest_orientation_env_xyzw: [0.0, 0.0, 0.0, 1.0]
+position_tolerance_m: 0.001
+qa_position_tolerance_m: 0.001

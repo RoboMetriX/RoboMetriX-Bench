@@ -1,0 +1,15 @@
+name: equal_spacing_bowls
+physics:
+  restitution: 0.0
+objects:
+  - &bowl
+    name: bowl_1
+    usd_path: Assets/Object/Rigid/bowl/300g/Aligned.usd
+    metadata_path: Assets/Object/Rigid/bowl/300g/metadata.json
+    scale: [0.5, 0.5, 0.5]
+  - <<: *bowl
+    name: bowl_2
+  - <<: *bowl
+    name: bowl_3
+  - <<: *bowl
+    name: bowl_4

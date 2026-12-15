@@ -1,0 +1,696 @@
+"""Preview a task-bound YAML scene in Isaac Sim."""
+
+import argparse
+import sys
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT / "src"))
+
+from robometricx.cli.simulation import add_task_overrides
+from robometricx.config.loader import load_config
+from robometricx.config.models.simulation import SimulationConfig
+from robometricx.tasks.registry import TASKS, load_task
+
+from isaaclab.app import AppLauncher
+
+
+parser = argparse.ArgumentParser()
+add_task_overrides(parser)
+parser.add_argument("--config", type=Path, default=Path("configs/scene/default.yml"))
+parser.add_argument(
+    "--asset-root",
+    type=Path,
+    default=Path("."),
+    help="Root used to resolve relative asset references in configuration files.",
+)
+parser.add_argument(
+    "--sim-config",
+    type=Path,
+    default=Path("configs/sim/default.yml"),
+    help="Simulation, PhysX, and rendering YAML preset.",
+)
+parser.add_argument(
+    "--env-config",
+    type=Path,
+    default=Path("configs/envs/default.yml"),
+    help="Environment control and reset runtime preset.",
+)
+layout_source = parser.add_mutually_exclusive_group()
+layout_source.add_argument(
+    "--seed",
+    type=int,
+    default=None,
+    help="Seed used to generate the task layout (default: 0).",
+)
+layout_source.add_argument(
+    "--layout",
+    type=Path,
+    default=None,
+    help="Initialize task assets from an exported layout JSON file.",
+)
+parser.add_argument(
+    "--export-layout",
+    type=Path,
+    default=None,
+    help="Export the generated or loaded task layout as JSON.",
+)
+parser.add_argument(
+    "--robot-config",
+    type=Path,
+    default=Path("configs/robots/franka_panda.yml"),
+    help="Robot profile shared by both arms.",
+)
+parser.add_argument(
+    "--max-steps",
+    type=int,
+    default=None,
+    help="Exit after this many environment steps; useful for headless smoke tests.",
+)
+parser.add_argument(
+    "--physics-inspector",
+    action="store_true",
+    help="Stop the main simulation and enable interactive Physics Inspector joint authoring.",
+)
+parser.add_argument(
+    "--camera-frustum-length-m",
+    type=float,
+    default=0.75,
+    help="Visual length of camera frustums in metres.",
+)
+parser.add_argument(
+    "--workspace-samples",
+    type=int,
+    default=1310720,
+    help="Joint configurations sampled per arm for the TCP reachability cloud.",
+)
+parser.add_argument(
+    "--workspace-opacity",
+    type=float,
+    default=0.14,
+    help="Opacity of each TCP reachability point (0 to 1).",
+)
+AppLauncher.add_app_launcher_args(parser)
+parser.add_argument(
+    "--task",
+    choices=TASKS,
+    required=True,
+    help="Task ID whose assets and evaluator are included in the preview.",
+)
+parser.set_defaults(visualizer=["kit"], enable_cameras=True, device=None)
+args = parser.parse_args()
+if args.max_steps is not None and args.max_steps <= 0:
+    parser.error("--max-steps must be positive")
+if args.camera_frustum_length_m <= 0.0:
+    parser.error("--camera-frustum-length-m must be positive")
+if args.workspace_samples <= 0:
+    parser.error("--workspace-samples must be positive")
+if not 0.0 < args.workspace_opacity <= 1.0:
+    parser.error("--workspace-opacity must be greater than 0 and at most 1")
+if args.seed is not None and args.seed < 0:
+    parser.error("--seed must be non-negative")
+try:
+    sim_config = load_config(args.sim_config, SimulationConfig)
+except ValueError as error:
+    parser.error(str(error))
+if args.physics_inspector:
+    # Inspector authors joint drives through APIs incompatible with direct GPU physics.
+    args.device = "cpu"
+    sim_config = sim_config.model_copy(update={"use_fabric": False})
+elif args.device is None:
+    args.device = sim_config.device
+if args.rendering_mode is None:
+    args.rendering_mode = sim_config.render.rendering_mode
+
+preview_overlays_enabled = not args.headless and "kit" in (args.visualizer or ())
+if args.physics_inspector and not preview_overlays_enabled:
+    parser.error("--physics-inspector requires the Kit GUI (no --headless or --viz none)")
+camera_frustum_length_m = args.camera_frustum_length_m
+
+app_launcher = AppLauncher(args)
+simulation_app = app_launcher.app
+
+from isaaclab.assets import Articulation
+from isaaclab.scene import InteractiveScene
+
+if preview_overlays_enabled:
+    import torch
+    from isaacsim.core.experimental.utils.app import enable_extension
+    from isaacsim.core.experimental.utils.backend import use_backend
+    from isaacsim.core.experimental.utils.xform import get_world_pose
+    from curobo.kinematics import Kinematics, KinematicsCfg
+    from curobo.types import DeviceCfg, JointState as CuroboJointState
+    from curobo.types import Pose as CuroboPose
+
+    enable_extension("isaacsim.util.debug_draw")
+    if args.physics_inspector:
+        enable_extension("omni.physx.supportui")
+
+    import omni.ui
+    from omni.kit.viewport.utility import get_active_viewport_window
+    from isaacsim.util.debug_draw import _debug_draw
+    from pxr import Gf, Usd, UsdGeom
+    from isaaclab.sim import find_matching_prims
+
+from robometricx.api import create_env
+from robometricx.config.models.environment import EnvironmentConfig
+from robometricx.config.models.robot import RobotConfig, RobotMountConfig
+from robometricx.config.models.scene import SceneConfig
+from robometricx.tasks.common.placement import PlacementContext
+
+type Point = tuple[float, float, float]
+type Line = tuple[Point, Point]
+type Color = tuple[float, float, float, float]
+
+
+def _camera_frustum_lines(camera, length_m: float, use_fabric: bool) -> list[Line]:
+    """Read camera optics from USD and poses from the active scene backend."""
+
+    lines: list[Line] = []
+    for camera_prim in find_matching_prims(camera.cfg.prim_path):
+        frustum = UsdGeom.Camera(camera_prim).GetCamera(Usd.TimeCode.Default()).frustum
+        if use_fabric:
+            # Sensor pose buffers and USD transforms can retain the loading pose.
+            with use_backend("usdrt"):
+                camera_translation_world_m, camera_orientation_world_wxyz = get_world_pose(
+                    str(camera_prim.GetPath()), device="cpu"
+                )
+            frustum.position = Gf.Vec3d(*camera_translation_world_m.numpy().tolist())
+            camera_orientation_world_xyzw = camera_orientation_world_wxyz.numpy()[[1, 2, 3, 0]].tolist()
+            frustum.rotation = Gf.Rotation(
+                Gf.Quatd(
+                    camera_orientation_world_xyzw[3],
+                    Gf.Vec3d(*camera_orientation_world_xyzw[:3]),
+                )
+            )
+        camera_position_world_m = tuple(frustum.position)
+        corners_world_m = [
+            tuple(corner_world_m)
+            for corner_world_m in frustum.ComputeCornersAtDistance(length_m)
+        ]
+        lines.extend((camera_position_world_m, corner_world_m) for corner_world_m in corners_world_m)
+        # Gf orders the corners bottom-left, bottom-right, top-left, top-right.
+        lines.extend(
+            (corners_world_m[start], corners_world_m[end])
+            for start, end in ((0, 1), (1, 3), (3, 2), (2, 0))
+        )
+    return lines
+
+
+def _sample_tcp_positions_world_m(
+    robot: Articulation,
+    robot_config: RobotConfig,
+    mount: RobotMountConfig,
+    table_top_z_m: float,
+    env_origins_world_m: list[list[float]],
+    sample_count: int,
+    device: str,
+) -> list[Point]:
+    """Sample joint-limited TCP positions with CuRobo forward kinematics."""
+
+    tcp = robot_config.kinematics.tcp
+    if robot_config.urdf_path is None:
+        raise ValueError(f"TCP reachability requires a URDF for {robot_config.name}")
+    device_cfg = DeviceCfg(device=device)
+    kinematics = Kinematics(
+        KinematicsCfg.from_basic_urdf(
+            robot_config.urdf_path,
+            robot_config.kinematics.base_body,
+            [tcp.parent_frame],
+            device_cfg=device_cfg,
+        ),
+        compute_spheres=False,
+    )
+    joint_names = list(robot_config.kinematics.arm_joint_names)
+    if kinematics.joint_names != joint_names:
+        raise ValueError(
+            f"CuRobo joint order {kinematics.joint_names} differs from {joint_names}"
+        )
+    joint_ids = [robot.joint_names.index(name) for name in joint_names]
+    joint_state_limits_rad = robot.data.joint_pos_limits.torch[0, joint_ids].to(
+        device_cfg.device
+    )
+    if not torch.isfinite(joint_state_limits_rad).all() or not (
+        joint_state_limits_rad[:, 0] < joint_state_limits_rad[:, 1]
+    ).all():
+        raise ValueError(f"Invalid arm joint limits for {robot_config.name}")
+
+    tcp_pose_parent = CuroboPose.from_list(
+        [*tcp.position_m, *tcp.orientation_xyzw],
+        device_cfg=device_cfg,
+        q_xyzw=True,
+    )
+    base_pose_env = CuroboPose.from_list(
+        [*mount.position_xy_m, table_top_z_m, *mount.orientation_xyzw],
+        device_cfg=device_cfg,
+        q_xyzw=True,
+    )
+    joint_state_samples = torch.quasirandom.SobolEngine(
+        dimension=len(joint_names), scramble=True, seed=0
+    ).draw(sample_count)
+    tcp_positions_env_m: list[Point] = []
+    with torch.no_grad():
+        for start in range(0, sample_count, 8192):
+            joint_state_fractions = joint_state_samples[start : start + 8192].to(
+                device_cfg.device
+            )
+            joint_state_positions_rad = (
+                joint_state_limits_rad[:, 0]
+                + joint_state_fractions
+                * (joint_state_limits_rad[:, 1] - joint_state_limits_rad[:, 0])
+            )
+            joint_state = CuroboJointState.from_position(
+                joint_state_positions_rad.contiguous(), joint_names=joint_names
+            )
+            parent_pose_base = kinematics.compute_kinematics(
+                joint_state
+            ).tool_poses.get_link_pose(tcp.parent_frame)
+            tcp_pose_base = parent_pose_base.multiply(tcp_pose_parent)
+            tcp_pose_env = base_pose_env.multiply(tcp_pose_base)
+            tcp_positions_env_m.extend(
+                tuple(position_env_m)
+                for position_env_m in tcp_pose_env.position.cpu().tolist()
+            )
+
+    return [
+        tuple(
+            position_env_m[axis] + env_origin_world_m[axis]
+            for axis in range(3)
+        )
+        for env_origin_world_m in env_origins_world_m
+        for position_env_m in tcp_positions_env_m
+    ]
+
+
+def _workspace_projection_lines_world_m(
+    tcp_positions_world_m: list[Point],
+    env_origins_world_m: list[list[float]],
+    scene_config: SceneConfig,
+    sample_count: int,
+) -> list[Line]:
+    """Draw the convex hull of sampled TCP XY positions within each tabletop."""
+
+    first_env_origin_world_m = env_origins_world_m[0]
+    tcp_projections_env_xy_m = sorted({
+        (
+            tcp_position_world_m[0] - first_env_origin_world_m[0],
+            tcp_position_world_m[1] - first_env_origin_world_m[1],
+        )
+        for tcp_position_world_m in tcp_positions_world_m[:sample_count]
+    })
+    if len(tcp_projections_env_xy_m) < 3:
+        return []
+
+    def cross(
+        start_env_xy_m: tuple[float, float],
+        end_env_xy_m: tuple[float, float],
+        candidate_env_xy_m: tuple[float, float],
+    ) -> float:
+        return (
+            (end_env_xy_m[0] - start_env_xy_m[0])
+            * (candidate_env_xy_m[1] - start_env_xy_m[1])
+            - (end_env_xy_m[1] - start_env_xy_m[1])
+            * (candidate_env_xy_m[0] - start_env_xy_m[0])
+        )
+
+    lower_boundary_env_xy_m: list[tuple[float, float]] = []
+    upper_boundary_env_xy_m: list[tuple[float, float]] = []
+    for ordered_projections_env_xy_m, boundary_env_xy_m in (
+        (tcp_projections_env_xy_m, lower_boundary_env_xy_m),
+        (reversed(tcp_projections_env_xy_m), upper_boundary_env_xy_m),
+    ):
+        for tcp_projection_env_xy_m in ordered_projections_env_xy_m:
+            while len(boundary_env_xy_m) >= 2 and cross(
+                boundary_env_xy_m[-2],
+                boundary_env_xy_m[-1],
+                tcp_projection_env_xy_m,
+            ) <= 0:
+                boundary_env_xy_m.pop()
+            boundary_env_xy_m.append(tcp_projection_env_xy_m)
+    boundary_env_xy_m = lower_boundary_env_xy_m[:-1] + upper_boundary_env_xy_m[:-1]
+    if len(boundary_env_xy_m) < 3:
+        return []
+
+    table = scene_config.table
+    for axis, limit_m, keep_above in (
+        (0, table.position_m[0] - table.size_m[0] / 2, True),
+        (0, table.position_m[0] + table.size_m[0] / 2, False),
+        (1, table.position_m[1] - table.size_m[1] / 2, True),
+        (1, table.position_m[1] + table.size_m[1] / 2, False),
+    ):
+        clipped_boundary_env_xy_m: list[tuple[float, float]] = []
+        for start_env_xy_m, end_env_xy_m in zip(
+            boundary_env_xy_m,
+            boundary_env_xy_m[1:] + boundary_env_xy_m[:1],
+        ):
+            start_inside = (
+                start_env_xy_m[axis] >= limit_m
+                if keep_above
+                else start_env_xy_m[axis] <= limit_m
+            )
+            end_inside = (
+                end_env_xy_m[axis] >= limit_m
+                if keep_above
+                else end_env_xy_m[axis] <= limit_m
+            )
+            if start_inside != end_inside:
+                fraction = (limit_m - start_env_xy_m[axis]) / (
+                    end_env_xy_m[axis] - start_env_xy_m[axis]
+                )
+                clipped_boundary_env_xy_m.append(
+                    tuple(
+                        start_env_xy_m[index]
+                        + fraction * (end_env_xy_m[index] - start_env_xy_m[index])
+                        for index in range(2)
+                    )
+                )
+            if end_inside:
+                clipped_boundary_env_xy_m.append(end_env_xy_m)
+        boundary_env_xy_m = clipped_boundary_env_xy_m
+        if len(boundary_env_xy_m) < 3:
+            return []
+
+    lines_world_m: list[Line] = []
+    for env_origin_world_m in env_origins_world_m:
+        projection_z_world_m = (
+            env_origin_world_m[2] + scene_config.table_top_z_m + 0.009
+        )
+        boundary_world_m = [
+            (
+                env_origin_world_m[0] + projection_env_xy_m[0],
+                env_origin_world_m[1] + projection_env_xy_m[1],
+                projection_z_world_m,
+            )
+            for projection_env_xy_m in boundary_env_xy_m
+        ]
+        lines_world_m.extend(
+            (
+                boundary_world_m[index],
+                boundary_world_m[(index + 1) % len(boundary_world_m)],
+            )
+            for index in range(len(boundary_world_m))
+        )
+    return lines_world_m
+
+
+class ScenePreviewOverlay:
+    """Draw placement, camera, and joint-limited TCP reachability overlays."""
+
+    CAMERA_COLORS: dict[str, Color] = {
+        "left_robot_camera": (0.0, 0.75, 1.0, 1.0),
+        "right_robot_camera": (1.0, 0.35, 0.75, 1.0),
+        "overhead_camera": (1.0, 0.75, 0.0, 1.0),
+    }
+
+    def __init__(
+        self,
+        scene: InteractiveScene,
+        scene_config: SceneConfig,
+        robot_config: RobotConfig,
+        frustum_length_m: float,
+        workspace_samples: int,
+        workspace_opacity: float,
+        kinematics_device: str,
+        use_fabric: bool,
+    ) -> None:
+        self._scene = scene
+        self._scene_config = scene_config
+        self._placement_area = robot_config.task_object_placement_area
+        self._frustum_length_m = frustum_length_m
+        self._use_fabric = use_fabric
+        self._area_model = omni.ui.SimpleBoolModel(True)
+        self._frustum_model = omni.ui.SimpleBoolModel(True)
+        self._left_workspace_model = omni.ui.SimpleBoolModel(True)
+        self._right_workspace_model = omni.ui.SimpleBoolModel(True)
+        self._workspace_projection_model = omni.ui.SimpleBoolModel(True)
+        self._workspace_visible = (False, False)
+        self._workspace_opacity = workspace_opacity
+        env_origins_world_m = self._scene.env_origins.tolist()
+        self._workspace_points_world_m = {
+            arm: _sample_tcp_positions_world_m(
+                self._scene[f"{arm}_robot"],
+                robot_config,
+                getattr(robot_config.robot_mounts, arm),
+                scene_config.table_top_z_m,
+                env_origins_world_m,
+                workspace_samples,
+                kinematics_device,
+            )
+            for arm in ("left", "right")
+        }
+        self._workspace_projection_lines_world_m = {
+            arm: _workspace_projection_lines_world_m(
+                self._workspace_points_world_m[arm],
+                env_origins_world_m,
+                scene_config,
+                workspace_samples,
+            )
+            for arm in ("left", "right")
+        }
+        self._draw = _debug_draw.acquire_debug_draw_interface()
+
+        self._window = omni.ui.Window("Scene overlays", width=280, height=172)
+        with self._window.frame:
+            with omni.ui.VStack(spacing=4):
+                with omni.ui.HStack(height=24):
+                    omni.ui.Label("Placement area")
+                    omni.ui.CheckBox(model=self._area_model, width=24)
+                with omni.ui.HStack(height=24):
+                    omni.ui.Label("Camera frustums")
+                    omni.ui.CheckBox(model=self._frustum_model, width=24)
+                with omni.ui.HStack(height=24):
+                    omni.ui.Label("Left TCP reach (cyan)")
+                    omni.ui.CheckBox(model=self._left_workspace_model, width=24)
+                with omni.ui.HStack(height=24):
+                    omni.ui.Label("Right TCP reach (orange)")
+                    omni.ui.CheckBox(model=self._right_workspace_model, width=24)
+                with omni.ui.HStack(height=24):
+                    omni.ui.Label("TCP table projections (red)")
+                    omni.ui.CheckBox(model=self._workspace_projection_model, width=24)
+
+    def draw(self) -> None:
+        """Redraw enabled overlays using the latest scene state."""
+
+        self._draw.clear_lines()
+        groups: list[tuple[list[Line], Color, float]] = []
+
+        if self._area_model.as_bool:
+            area = self._placement_area
+            z_m = self._scene_config.table_top_z_m + 0.003
+            area_lines: list[Line] = []
+            for origin in self._scene.env_origins.tolist():
+                corners = [
+                    (origin[0] + x_m, origin[1] + y_m, origin[2] + z_m)
+                    for x_m, y_m in (
+                        (area.x_range_m[0], area.y_range_m[0]),
+                        (area.x_range_m[1], area.y_range_m[0]),
+                        (area.x_range_m[1], area.y_range_m[1]),
+                        (area.x_range_m[0], area.y_range_m[1]),
+                    )
+                ]
+                area_lines.extend(
+                    (corners[index], corners[(index + 1) % 4])
+                    for index in range(4)
+                )
+            groups.append((area_lines, (0.2, 1.0, 0.2, 1.0), 4.0))
+
+        if self._frustum_model.as_bool:
+            for camera_name, color in self.CAMERA_COLORS.items():
+                camera = self._scene.sensors.get(camera_name)
+                if camera is not None:
+                    groups.append(
+                        (
+                            _camera_frustum_lines(
+                                camera, self._frustum_length_m, self._use_fabric
+                            ),
+                            color,
+                            2.0,
+                        )
+                    )
+
+        if self._workspace_projection_model.as_bool:
+            groups.append(
+                (
+                    [
+                        line_world_m
+                        for arm in ("left", "right")
+                        for line_world_m in self._workspace_projection_lines_world_m[arm]
+                    ],
+                    (1.0, 0.0, 0.0, 1.0),
+                    3.0,
+                )
+            )
+
+        styled_lines = [
+            (line, color, width)
+            for lines, color, width in groups
+            for line in lines
+        ]
+        if styled_lines:
+            self._draw.draw_lines(
+                [line[0] for line, _, _ in styled_lines],
+                [line[1] for line, _, _ in styled_lines],
+                [color for _, color, _ in styled_lines],
+                [width for _, _, width in styled_lines],
+            )
+
+        workspace_visible = (
+            self._left_workspace_model.as_bool,
+            self._right_workspace_model.as_bool,
+        )
+        if workspace_visible != self._workspace_visible:
+            self._draw.clear_points()
+            for arm, visible, color in (
+                ("left", workspace_visible[0], (0.0, 0.85, 1.0, self._workspace_opacity)),
+                ("right", workspace_visible[1], (1.0, 0.45, 0.15, self._workspace_opacity)),
+            ):
+                if visible:
+                    points_world_m = self._workspace_points_world_m[arm]
+                    self._draw.draw_points(
+                        points_world_m,
+                        [color] * len(points_world_m),
+                        [2.0] * len(points_world_m),
+                    )
+            self._workspace_visible = workspace_visible
+
+    def close(self) -> None:
+        self._draw.clear_lines()
+        self._draw.clear_points()
+        _debug_draw.release_debug_draw_interface(self._draw)
+        self._window.visible = False
+
+
+def main() -> None:
+    scene_config = load_config(args.config, SceneConfig, asset_root=args.asset_root)
+    robot_config = load_config(
+        args.robot_config,
+        RobotConfig,
+        asset_root=args.asset_root,
+    )
+    placement_context = PlacementContext.from_configs(scene_config, robot_config)
+    runtime_config = load_config(args.env_config, EnvironmentConfig)
+    task = load_task(
+        args.task, project_root=PROJECT_ROOT, asset_root=args.asset_root,
+        config_path=args.task_config, object_set_path=args.object_set,
+        evaluation_mode=args.evaluation_mode,
+    )
+    base_seed = None
+    layouts = None
+    imported_layout = None
+    if args.layout is None:
+        base_seed = 0 if args.seed is None else args.seed
+    else:
+        imported_layout = task.load_layout(placement_context, args.layout)
+        layouts = (imported_layout,)
+
+    if args.export_layout is not None:
+        export_layout = imported_layout or task.generate_layout(
+            placement_context,
+            base_seed,
+        )
+        export_layout.save(args.export_layout)
+
+    env = create_env(
+        robot_config=robot_config,
+        scene_config=scene_config,
+        simulation_config=sim_config,
+        environment_config=runtime_config,
+        task=task,
+        base_seed=base_seed,
+        layouts=layouts,
+        device=args.device,
+    )
+    overlay = None
+    try:
+        env.sim.set_camera_view((1.35, 1.25, 1.55), (0.0, -0.05, 0.78))
+        env.reset()
+        if preview_overlays_enabled and runtime_config.enable_cameras:
+            camera_cfg = env.scene.sensors["overhead_camera"].cfg
+            viewport_window = get_active_viewport_window()
+            viewport_window.viewport_api.fill_frame = False
+            viewport_window.viewport_widget.expand_viewport = False
+            viewport_window.viewport_widget.set_resolution((camera_cfg.width, camera_cfg.height))
+        print(f"Instruction: {env.episode_instruction(0)}", flush=True)
+        overlay = (
+            ScenePreviewOverlay(
+                env.scene,
+                scene_config,
+                robot_config,
+                camera_frustum_length_m,
+                args.workspace_samples,
+                args.workspace_opacity,
+                sim_config.device,
+                sim_config.use_fabric,
+            )
+            if preview_overlays_enabled
+            else None
+        )
+
+        preview_name = f"task '{task.task_id}'"
+        source = (
+            f"layout {args.layout}"
+            if args.layout is not None
+            else f"seed {base_seed}"
+        )
+        layout_message = f"Task assets use {source}. "
+        io_descriptors = env.get_IO_descriptors
+        runtime_descriptor = io_descriptors["runtime"]
+        print(
+            f"Loaded {preview_name} from {args.config} with "
+            f"{robot_config.name} on both arms. "
+            f"Environment runs at {runtime_descriptor['step_frequency_hz']:g} Hz over "
+            f"{runtime_descriptor['physics_frequency_hz']:g} Hz physics from "
+            f"{args.sim_config}. {layout_message}Close the window to exit."
+        )
+
+        if args.physics_inspector:
+            import carb
+            from omni.physxsupportui.bindings import _physxSupportUi
+            from omni.physxsupportui import get_physx_supportui_private_interface
+
+            env.sim.stop()
+            carb.settings.get_settings().set_bool(
+                _physxSupportUi.SETTINGS_PHYSICS_INSPECTOR_ENABLED, True
+            )
+            simulation_app.update()
+            get_physx_supportui_private_interface().enable_inspector_authoring_mode()
+            print("Physics Inspector ready (CPU physics). Select an articulation to inspect its joints.")
+            step_count = 0
+            while simulation_app.is_running():
+                simulation_app.update()
+                overlay.draw()
+                step_count += 1
+                if args.max_steps is not None and step_count >= args.max_steps:
+                    break
+            return
+
+        action = env.action_manager.action.new_zeros(
+            (env.num_envs, env.action_manager.total_action_dim)
+        )
+        for descriptor in io_descriptors["actions"]:
+            action_slice = slice(*descriptor["slice"])
+            action[:, action_slice] = action.new_tensor(
+                [
+                    robot_config.initial_joint_positions[joint_name]
+                    for joint_name in descriptor["joint_names"]
+                ]
+            )
+        step_count = 0
+        while simulation_app.is_running():
+            env.step(action)
+            if overlay is not None:
+                overlay.draw()
+            step_count += 1
+            if args.max_steps is not None and step_count >= args.max_steps:
+                break
+    finally:
+        if overlay is not None:
+            overlay.close()
+        env.close()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    finally:
+        simulation_app.close()

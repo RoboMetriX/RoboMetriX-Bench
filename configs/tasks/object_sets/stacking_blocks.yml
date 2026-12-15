@@ -1,0 +1,22 @@
+name: stacking_blocks
+physics:
+  restitution: 0.0
+objects:
+  - name: block_03cm
+    usd_path: Assets/Object/Rigid/stacking_block/03cm/Aligned.usda
+    metadata_path: Assets/Object/Rigid/stacking_block/03cm/metadata.json
+  - name: block_04cm
+    usd_path: Assets/Object/Rigid/stacking_block/04cm/Aligned.usda
+    metadata_path: Assets/Object/Rigid/stacking_block/04cm/metadata.json
+  - name: block_05cm
+    usd_path: Assets/Object/Rigid/stacking_block/05cm/Aligned.usda
+    metadata_path: Assets/Object/Rigid/stacking_block/05cm/metadata.json
+  - name: block_06cm
+    usd_path: Assets/Object/Rigid/stacking_block/06cm/Aligned.usda
+    metadata_path: Assets/Object/Rigid/stacking_block/06cm/metadata.json
+  - name: block_07cm
+    usd_path: Assets/Object/Rigid/stacking_block/07cm/Aligned.usda
+    metadata_path: Assets/Object/Rigid/stacking_block/07cm/metadata.json
+  - name: block_08cm
+    usd_path: Assets/Object/Rigid/stacking_block/08cm/Aligned.usda
+    metadata_path: Assets/Object/Rigid/stacking_block/08cm/metadata.json

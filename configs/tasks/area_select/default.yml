@@ -1,0 +1,52 @@
+name: plates_and_trays
+task: area_select
+max_steps: 2000
+eef_collision_notes: >-
+  The fixed supports are included. Plates and trays, including a held item, are excluded.
+evaluation:
+  mode: original
+instructions:
+  original: >-
+    Select the plate or tray whose top-view outer silhouette, including its rim, has an area of
+    {target_area_cm2} square centimetres (cm^2). Each candidate rests on a small fixed support.
+    Place the selected object fully inside the central red region with its opening facing upward.
+    Keep all other plates and trays outside the red region. Release the object after placement.
+    After completing the task, return both arms to their initial poses, then call done.
+  visual_assisted: >-
+    Select the plate or tray whose top-view outer silhouette, including its rim, has an area of
+    {target_area_cm2} square centimetres (cm^2). Numbered X and Y rulers frame the candidate area. Each
+    candidate rests on a small fixed support. Place the selected object fully inside the central red
+    region with its opening facing upward. Keep all other plates and trays outside the red region.
+    Release the object after placement.
+    After completing the task, return both arms to their initial poses, then call done.
+  qa: >-
+    Estimate the top-view outer silhouette area, including the rim, of every plate and tray.
+    The small fixed supports are not candidates. Number the objects item_1 through
+    item_10 by increasing initial centre X, breaking ties by increasing Y; keep this numbering
+    if objects move. Each absolute error must not exceed {qa_tolerance_cm2} cm^2.
+    Call answer with answers containing one area estimate for each item. Submit your best estimates
+    even if uncertain. Calling answer submits the final answers and ends the episode.
+qa:
+  absolute_error_tolerance_m2: 0.0002
+object_set: ../object_sets/tableware_area_10.yml
+supports:
+  plate_040cm2: support_plate_040cm2
+  plate_050cm2: support_plate_050cm2
+  plate_060cm2: support_plate_060cm2
+  plate_070cm2: support_plate_070cm2
+  plate_080cm2: support_plate_080cm2
+  plate_090cm2: support_plate_090cm2
+  tray_045cm2: support_tray_045cm2
+  tray_065cm2: support_tray_065cm2
+  tray_085cm2: support_tray_085cm2
+  tray_100cm2: support_tray_100cm2
+layout:
+  minimum_object_gap_m: 0.015
+region_position_env_xy_m: [0.0, 0.0]
+region_size_m: [0.18, 0.18]
+region_color_rgb: [0.8, 0.03, 0.03]
+source_x_range_env_m: [-0.50, 0.50]
+measurement_axis_margin_m: 0.04
+measurement_tick_spacing_m: 0.01
+measurement_label_every: 10
+success_stability_steps: 10
