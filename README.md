@@ -5,7 +5,11 @@
 ### Benchmarking Metric-Constrained Manipulation for Vision-Language Models
 
 <p>
-  <a href="https://robometrix.github.io/">Project page</a> · <a href="https://arxiv.org/abs/2612.08560v1">Paper</a> · <a href="https://huggingface.co/datasets/RoboMetriX01/RoboMetriX-Assets">Simulation assets</a> · <a href="https://huggingface.co/datasets/RoboMetriX01/RoboMetriX-Data">Trajectory data</a> · <a href="https://robometrix.github.io/#/explorer">Explorer</a>
+  <a href="https://robometrix.github.io/"><img src="docs/icons/project.svg" width="17" height="17" alt="" align="center"> Project page</a> &nbsp;·&nbsp;
+  <a href="https://arxiv.org/abs/2612.08560v1"><img src="docs/icons/arxiv.svg" width="17" height="17" alt="" align="center"> Paper</a> &nbsp;·&nbsp;
+  <a href="https://huggingface.co/datasets/RoboMetriX01/RoboMetriX-Assets"><img src="docs/icons/huggingface.svg" width="20" height="20" alt="" align="center"> Simulation assets</a> &nbsp;·&nbsp;
+  <a href="https://huggingface.co/datasets/RoboMetriX01/RoboMetriX-Data"><img src="docs/icons/huggingface.svg" width="20" height="20" alt="" align="center"> Trajectory data</a> &nbsp;·&nbsp;
+  <a href="https://robometrix.github.io/#/explorer"><img src="docs/icons/explorer.svg" width="17" height="17" alt="" align="center"> Explorer</a>
 </p>
 
 <p>
